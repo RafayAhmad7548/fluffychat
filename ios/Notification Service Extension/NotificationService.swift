@@ -5,7 +5,6 @@
 //  Created by Christian Pauly on 26.08.25.
 //
 
-import FMDB
 import Foundation
 import UserNotifications
 import os
@@ -30,21 +29,6 @@ class NotificationService: UNNotificationServiceExtension {
         // os_log("[FluffyChatPushHelper] New message received: %{public}@", log: .default, type: .error, bestAttemptContent.userInfo)
         os_log("[FluffyChatPushHelper] New message received")
 
-        // Check if notification contains room ID and event ID:
-        guard let roomId = bestAttemptContent.userInfo["room_id"] as? String,
-            let eventId = bestAttemptContent.userInfo["event_id"] as? String
-        else {
-            os_log("[FluffyChatPushHelper] Room ID or Event ID is missing!")
-            let emptyContent = UNMutableNotificationContent()
-            contentHandler(emptyContent)
-            return
-        }
-
-        // Set thread identifier and fallback body:
-        bestAttemptContent.body = String(
-            localized: "New message - open app to read",
-            comment: "Default notification body"
-        )
 
         var unread: Int?
         if let countsJson = bestAttemptContent.userInfo["counts"] as? String,
@@ -55,15 +39,32 @@ class NotificationService: UNNotificationServiceExtension {
         {
             unread = counts.unread
         }
+        if let unread = unread {
+            bestAttemptContent.badge = NSNumber(integerLiteral: unread)
+        }
+
+        // Check if notification contains room ID and event ID:
+        guard let roomId = bestAttemptContent.userInfo["room_id"] as? String,
+            let eventId = bestAttemptContent.userInfo["event_id"] as? String
+        else {
+            os_log("[FluffyChatPushHelper] Room ID or Event ID is missing!")
+            let emptyContent = UNMutableNotificationContent()
+            emptyContent.badge = bestAttemptContent.badge
+            contentHandler(emptyContent)
+            return
+        }
+
+        // Set thread identifier and fallback body:
+        bestAttemptContent.body = String(
+            localized: "New message - open app to read",
+            comment: "Default notification body"
+        )
 
         // Set badge and fallback title:
         bestAttemptContent.title = String(
             localized: "\(unread ?? 1) unread messages",
             comment: "Default notification title"
         )
-        if let unread = unread {
-            bestAttemptContent.badge = NSNumber(integerLiteral: unread)
-        }
 
         // Fetch the client_name:
         guard
@@ -74,33 +75,30 @@ class NotificationService: UNNotificationServiceExtension {
             ),
             let clientName = devices.first?.data.client_name
         else {
-            bestAttemptContent.title = "Unable to find client name"
-            os_log(
-                "[FluffyChatPushHelper] No client_name found in Push Notification!"
-            )
+            bestAttemptContent.userInfo["error"] = "No client_name found in Push Notification!"
             contentHandler(bestAttemptContent)
             return
         }
 
         bestAttemptContent.threadIdentifier = "\(clientName)_\(roomId)"
 
+        // Create database path:
+        guard let containerPath = FileManager.default.containerURL(
+                forSecurityApplicationGroupIdentifier: "group.im.fluffychat.app"
+            ) else {
+                os_log("[FluffyChatPushHelper] Unable to get container path!")
+                contentHandler(bestAttemptContent)
+                return
+        }
+        let databasePath = containerPath.appendingPathComponent("\(clientName).sqlite").path
+        
         // Open database:
-        guard let key = getDatabaseKey() else {
-            bestAttemptContent.title = "Unable to get database key"
-            os_log("[FluffyChatPushHelper] Unable to get database key!")
-            contentHandler(bestAttemptContent)
-            return
-        }
-        guard let path = getDatabasePath(clientName: clientName) else {
-            bestAttemptContent.title = "Unable to get database path"
-            os_log("[FluffyChatPushHelper] Unable to get database path!")
-            contentHandler(bestAttemptContent)
-            return
-        }
-        guard let database = getDatabase(key: key, path: path) else {
-            // getDatabase already logged the concrete SQLite error
-            bestAttemptContent.title = "Unable to open database!"
-            bestAttemptContent.body = path
+        let database: SqlCipherDatabase
+        do {
+            database = try getDatabase(path: databasePath)
+        } catch {
+            os_log("[FluffyChatPushHelper] Unable to open database: %{public}@", type: .error, String(describing: error))
+            bestAttemptContent.userInfo["error"] = String(describing: error)
             contentHandler(bestAttemptContent)
             return
         }
@@ -110,10 +108,10 @@ class NotificationService: UNNotificationServiceExtension {
             database: database,
             roomId: roomId
         )
+        var roomAvatarUrl = getRoomAvatarFromDatabase(database: database, roomId: roomId)
 
         // Fall back to room heroes if no explicit room name
-        if roomName == nil {
-            bestAttemptContent.title = "Room name is null!"
+        if roomName == nil || roomAvatarUrl == nil {
             if let heroes = getRoomheroesFromDatabase(
                 database: database,
                 roomId: roomId
@@ -125,22 +123,31 @@ class NotificationService: UNNotificationServiceExtension {
                             hero.content.displayname
                                 ?? String(localized: "FluffyChat User")
                         }.joined(separator: ", ")
+                    roomAvatarUrl = roomAvatarUrl ?? heroes.first?.content.avatar_url
                 } else {
-                    bestAttemptContent.title = "Heroes list is empty!"
                     roomName = roomName ?? String(localized: "Empty chat")
                 }
             } else {
-                bestAttemptContent.title = "No heroes found!"
                 roomName = roomName ?? String(localized: "New chat")
             }
         }
 
         if let roomName = roomName {
             bestAttemptContent.title = roomName
+            bestAttemptContent.userInfo["room_name"] = roomName
+        }
+        
+        if let roomAvatarUrl = roomAvatarUrl {
+            bestAttemptContent.userInfo["room_avatar"] = roomAvatarUrl
+            do {
+                let attachment = try downloadAttachment(url: roomAvatarUrl, containerPath: containerPath)
+                bestAttemptContent.attachments = [attachment]
+            } catch {
+                os_log("[FluffyChatPushHelper] Unable to download avatar!")
+            }
         }
 
         contentHandler(bestAttemptContent)
-
     }
 
     override func serviceExtensionTimeWillExpire() {
@@ -153,7 +160,7 @@ class NotificationService: UNNotificationServiceExtension {
         }
     }
 
-    func getDatabaseKey() -> String? {
+    func getDatabase(path: String) throws -> SqlCipherDatabase {
         // Fetch database key
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
@@ -170,162 +177,116 @@ class NotificationService: UNNotificationServiceExtension {
             let data = item as? Data,
             let key = String(data: data, encoding: .utf8)
         else {
-            return nil
+            throw DatabaseKeyError.keychain(status)
         }
-        return key
-    }
-
-    func getDatabasePath(clientName: String) -> String? {
-        guard
-            let libraryPath = FileManager.default.containerURL(
-                forSecurityApplicationGroupIdentifier: "group.im.fluffychat.app"
-            )
-        else { return nil }
-
-        // Use URL.path (not path()) — path(percentEncoded:) can break FileManager paths.
-        return libraryPath.appendingPathComponent("\(clientName).sqlite").path
-    }
-
-    func getDatabase(key: String, path: String) -> FMDatabase? {
-        guard FileManager.default.fileExists(atPath: path) else { return nil }
-
-        let database = FMDatabase(path: path)
-        // SQLCipher + WAL cannot reliably open with SQLITE_OPEN_READONLY.
-        // SQLITE_OPEN_READWRITE | SQLITE_OPEN_FULLMUTEX
-        let flags: Int32 = 0x0000_0002 | 0x0001_0000
-        guard database.open(withFlags: flags) else {
-            os_log(
-                "[FluffyChatPushHelper] sqlite open failed: %{public}@",
-                database.lastErrorMessage()
-            )
-            return nil
-        }
-
-        // Match Flutter / matrix-dart-sdk: PRAGMA KEY='…' (passphrase), not raw key bytes.
-        let escapedKey = key.replacingOccurrences(of: "'", with: "''")
-        guard database.executeStatements("PRAGMA key = '\(escapedKey)';") else {
-            os_log(
-                "[FluffyChatPushHelper] PRAGMA key failed: %{public}@",
-                database.lastErrorMessage()
-            )
-            database.close()
-            return nil
-        }
-
-        guard database.goodConnection else {
-            os_log(
-                "[FluffyChatPushHelper] bad connection after key: %{public}@",
-                database.lastErrorMessage()
-            )
-            database.close()
-            return nil
-        }
-
-        return database
+        
+        return try SqlCipherDatabase.open(path: path, key: key)
     }
 
     func getUserFromDatabase(
-        database: FMDatabase,
+        database: SqlCipherDatabase,
         userId: String,
         roomId: String
     ) -> UserEventJson? {
-        do {
-            let roomMemberDatabaseKey = [roomId, userId].joined(separator: "|")
-            let roomMemberResult = try database.executeQuery(
-                "SELECT * FROM box_room_members WHERE k=?",
-                values: [roomMemberDatabaseKey]
-            )
-            if roomMemberResult.next(),
-                let event = roomMemberResult.string(forColumn: "v")
-            {
-                let userEvent = try! JSONDecoder().decode(
-                    UserEventJson.self,
-                    from: event.data(using: .utf8)!
-                )
-                return userEvent
-            }
-        } catch {
-            os_log(
-                "[FluffyChatPushHelper] DB query failed: %{public}@",
-                log: .default,
-                type: .error,
-                error.localizedDescription
-            )
+        let roomMemberDatabaseKey = [roomId, userId].joined(separator: "|")
+        guard let event = try? database.scalar(
+            query: "SELECT v FROM box_room_members WHERE k=?",
+            args: [roomMemberDatabaseKey]
+        ) else {
+            return nil
         }
-        return nil
+        return try? JSONDecoder().decode(
+            UserEventJson.self,
+            from: Data(event.utf8),
+        )
     }
 
-    func getRoomNameFromDatabase(database: FMDatabase, roomId: String)
+    func getRoomAvatarFromDatabase(database: SqlCipherDatabase, roomId: String)
         -> String?
     {
-        do {
-            // Database key format: "roomId|eventType|stateKey"
-            let roomNameDatabaseKey = [roomId, "m.room.name", ""].joined(
-                separator: "|"
-            )
-            let roomNameResult = try database.executeQuery(
-                "SELECT * FROM box_preload_room_states WHERE k=?",
-                values: [roomNameDatabaseKey]
-            )
-            if roomNameResult.next(),
-                let event = roomNameResult.string(forColumn: "v")
-            {
-                let roomNameEvent = try! JSONDecoder().decode(
-                    RoomNameEventJson.self,
-                    from: event.data(using: .utf8)!
-                )
-                if let name = roomNameEvent.content.name, !name.isEmpty {
-                    return name
-                }
-            }
-        } catch {
-            os_log(
-                "[FluffyChatPushHelper] DB query failed: %{public}@",
-                log: .default,
-                type: .error,
-                error.localizedDescription
-            )
+        // Database key format: "roomId|eventType|stateKey"
+        let roomAvatarDatabaseKey = [roomId, "m.room.avatar", ""].joined(
+            separator: "|"
+        )
+        guard let event = try? database.scalar(
+            query: "SELECT v FROM box_preload_room_states WHERE k=?",
+            args: [roomAvatarDatabaseKey]
+        ) else {
+            return nil
+        }
+        
+        let roomAvatarEvent = try? JSONDecoder().decode(
+            RoomAvatarEventJson.self,
+            from: event.data(using: .utf8)!
+        )
+        if let avatarUrl = roomAvatarEvent?.content.url, !avatarUrl.isEmpty {
+            return avatarUrl
+        }
+        return nil
+    }
+    
+    func getRoomNameFromDatabase(database: SqlCipherDatabase, roomId: String)
+        -> String?
+    {
+        // Database key format: "roomId|eventType|stateKey"
+        let roomNameDatabaseKey = [roomId, "m.room.name", ""].joined(
+            separator: "|"
+        )
+        guard let event = try? database.scalar(
+            query: "SELECT v FROM box_preload_room_states WHERE k=?",
+            args: [roomNameDatabaseKey]
+        ) else {
+            return nil
+        }
+        
+        let roomNameEvent = try? JSONDecoder().decode(
+            RoomNameEventJson.self,
+            from: event.data(using: .utf8)!
+        )
+        if let name = roomNameEvent?.content.name, !name.isEmpty {
+            return name
         }
         return nil
     }
 
-    func getRoomheroesFromDatabase(database: FMDatabase, roomId: String)
+    func getRoomheroesFromDatabase(database: SqlCipherDatabase, roomId: String)
         -> [UserEventJson]?
     {
-        do {
-            let roomResult = try database.executeQuery(
-                "SELECT * FROM box_rooms WHERE k=?",
-                values: [roomId]
-            )
-            if roomResult.next(),
-                let roomJson = roomResult.string(forColumn: "v")
-            {
-                let room = try JSONDecoder().decode(
-                    RoomJson.self,
-                    from: roomJson.data(using: .utf8)!
-                )
-                let heroes = room.summary.heroes.map { hero in
-                    return getUserFromDatabase(
-                        database: database,
-                        userId: hero,
-                        roomId: roomId
-                    )
-                }.compactMap { $0 }
-                return heroes
-            } else {
-                return nil
-            }
-        } catch is DecodingError {
-            return []
-        } catch {
-            os_log(
-                "[FluffyChatPushHelper] DB query failed: %{public}@",
-                log: .default,
-                type: .error,
-                error.localizedDescription
-            )
+        guard let event = try? database.scalar(
+            query: "SELECT v FROM box_rooms WHERE k=?",
+            args: [roomId]
+        ) else {
+            return nil
         }
-        return []
+        
+        let room = try? JSONDecoder().decode(
+            RoomJson.self,
+            from: event.data(using: .utf8)!
+        )
+        let heroes = room?.summary.heroes.map { hero in
+            return getUserFromDatabase(
+                database: database,
+                userId: hero,
+                roomId: roomId
+            )
+        }.compactMap { $0 }
+        return heroes
+    }
+    
+    func downloadAttachment(url: String, containerPath: URL) throws -> UNNotificationAttachment {
+        let downloadDirectory = containerPath.appendingPathComponent("fluffychat_download_cache")
+        
+        let mxcComponents = url.replacingOccurrences(of: "mxc://", with: "").split(separator: "/")
+        guard mxcComponents.count == 2 else {
+            throw NSError(domain: "FamedlyPushHelper", code: 1, userInfo: [NSLocalizedDescriptionKey: "Invalid MXC URL format"])
+        }
+        
+        let host = String(mxcComponents[0]).replacingOccurrences(of: ".", with: "_")
+        let mediaId = String(mxcComponents[1])
+        let fileName = "notification_\(host)_\(mediaId).jpg"
+        let fileUrl = downloadDirectory.appendingPathComponent(fileName)
+        
+        return try UNNotificationAttachment(identifier: "image", url: fileUrl, options: nil)
     }
 }
 
@@ -342,6 +303,13 @@ struct RoomNameEventJson: Decodable {
         let name: String?
     }
     let content: RoomNameEventContentJson
+}
+
+struct RoomAvatarEventJson: Decodable {
+    struct RoomAvatarEventContentJson: Decodable {
+        let url: String?
+    }
+    let content: RoomAvatarEventContentJson
 }
 
 struct RoomJson: Decodable {
@@ -363,3 +331,5 @@ struct NotificationDevice: Decodable {
 struct NotificationCounts: Decodable {
     let unread: Int?
 }
+
+enum DatabaseKeyError: Error { case keychain(OSStatus), invalidData }
