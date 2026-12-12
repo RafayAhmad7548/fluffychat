@@ -134,6 +134,15 @@ class SettingsChatView extends StatelessWidget {
                     }
                   },
                 ),
+              ListTile(
+                title: Text(L10n.of(context).contacts),
+                subtitle: Text(L10n.of(context).manageContactAccount),
+                onTap: () => context.go('/rooms/settings/chat/contacts'),
+                trailing: const Padding(
+                  padding: EdgeInsets.all(16.0),
+                  child: Icon(Icons.chevron_right_outlined),
+                ),
+              ),
               Divider(color: theme.dividerColor),
               ListTile(
                 title: Text(

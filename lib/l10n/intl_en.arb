@@ -2862,5 +2862,15 @@
                 "type": "String"
             }
         }
+    },
+    "contacts" : "Contacts",
+    "manageContactAccount": "Manage contact accounts.",
+    "addContactProviderAccount": "Add a {provider} account.",
+    "@addContactProviderAccount": {
+        "placeholders": {
+            "provider": {
+                "type": "String"
+            }
+        }
     }
 }
