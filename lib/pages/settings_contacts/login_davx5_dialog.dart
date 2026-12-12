@@ -20,11 +20,35 @@ class _LoginDAVx5DialogState extends State<LoginDAVx5Dialog> {
 
   bool _showPassword = false;
 
+  String? _serverUrlError;
+  String? _usernameError;
   String? _passwordError;
 
   void _toggleShowPassword() => setState(() => _showPassword = !_showPassword);
 
   Future<void> _validateAndLogin() async {
+    if (_serverUrlController.text.isEmpty) {
+      setState(() => _serverUrlError = L10n.of(context).pleaseEnterServerUrl);
+    } else if (Uri.tryParse(_serverUrlController.text) != null) {
+      setState(() => _serverUrlError = L10n.of(context).pleaseEnterAValidUrl);
+    } else {
+      setState(() => _serverUrlError = null);
+    }
+    if (_usernameController.text.isEmpty) {
+      setState(() => _usernameError = L10n.of(context).pleaseEnterYourUsername);
+    } else {
+      setState(() => _usernameError = null);
+    }
+    if (_passwordController.text.isEmpty) {
+      setState(() => _passwordError = L10n.of(context).pleaseEnterYourPassword);
+    } else {
+      setState(() => _passwordError = null);
+    }
+
+    if (_serverUrlController.text.isEmpty ||  _usernameController.text.isEmpty || _passwordController.text.isEmpty) {
+      return;
+    }
+
     await widget.controller.loginDAVx5(
       serverUrl: _serverUrlController.text,
       username: _usernameController.text,
@@ -53,6 +77,8 @@ class _LoginDAVx5DialogState extends State<LoginDAVx5Dialog> {
               decoration: InputDecoration(
                 prefixIcon: const Icon(Icons.web),
                 hintText: 'https://example.com',
+                errorText: _serverUrlError,
+                errorStyle: const TextStyle(color: Colors.orange),
                 labelText: L10n.of(context).serverUrl,
               ),
             ),
@@ -64,6 +90,8 @@ class _LoginDAVx5DialogState extends State<LoginDAVx5Dialog> {
               autofillHints: [AutofillHints.username],
               decoration: InputDecoration(
                 prefixIcon: const Icon(Icons.account_box_outlined),
+                errorText: _usernameError,
+                errorStyle: const TextStyle(color: Colors.orange),
                 hintText: 'username',
                 labelText: L10n.of(context).user,
               ),
@@ -74,6 +102,7 @@ class _LoginDAVx5DialogState extends State<LoginDAVx5Dialog> {
               textInputAction: TextInputAction.go,
               autofillHints: [AutofillHints.password],
               obscureText: !_showPassword,
+              onSubmitted: (_) => _validateAndLogin(),
               decoration: InputDecoration(
                 prefixIcon: const Icon(Icons.lock_outlined),
                 errorText: _passwordError,

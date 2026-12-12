@@ -2873,5 +2873,7 @@
             }
         }
     },
-    "serverUrl": "Server URL"
+    "serverUrl": "Server URL",
+	"pleaseEnterServerUrl": "Please enter the Server URL",
+	"pleaseEnterAValidUrl": "Please enter a valid URL"
 }
