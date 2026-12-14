@@ -3,16 +3,16 @@ import 'package:fluffychat/pages/settings_contacts/settings_contacts.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-class LoginDAVx5Dialog extends StatefulWidget {
+class LoginCardDAVDialog extends StatefulWidget {
   final ContactsSettingsController controller;
 
-  const LoginDAVx5Dialog(this.controller, {super.key });
+  const LoginCardDAVDialog(this.controller, {super.key });
 
   @override
-  State<LoginDAVx5Dialog> createState() => _LoginDAVx5DialogState();
+  State<LoginCardDAVDialog> createState() => _LoginCardDAVDialogState();
 }
 
-class _LoginDAVx5DialogState extends State<LoginDAVx5Dialog> {
+class _LoginCardDAVDialogState extends State<LoginCardDAVDialog> {
 
   final _serverUrlController = TextEditingController();
   final _usernameController = TextEditingController();
@@ -49,7 +49,7 @@ class _LoginDAVx5DialogState extends State<LoginDAVx5Dialog> {
       return;
     }
 
-    await widget.controller.loginDAVx5(
+    await widget.controller.loginCardDAV(
       serverUrl: _serverUrlController.text,
       username: _usernameController.text,
       password: _passwordController.text,

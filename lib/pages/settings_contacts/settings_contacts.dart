@@ -1,5 +1,5 @@
 import 'package:caldav/caldav.dart';
-import 'package:fluffychat/pages/settings_contacts/login_davx5_dialog.dart';
+import 'package:fluffychat/pages/settings_contacts/login_carddav_dialog.dart';
 import 'package:fluffychat/pages/settings_contacts/settings_contacts_view.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -12,16 +12,16 @@ class ContactsSettings extends StatefulWidget {
 
 class ContactsSettingsController extends State<ContactsSettings> {
 
-  void startDAVx5login() {
+  void startCardDAVlogin() {
     showDialog(
       context: context,
       builder: (context) {
-        return LoginDAVx5Dialog(this);
+        return LoginCardDAVDialog(this);
       }
     );
   }
 
-  Future<void> loginDAVx5({
+  Future<void> loginCardDAV({
     required String serverUrl,
     required String username,
     required String password,

@@ -26,7 +26,7 @@ class SettingsContactsView extends StatelessWidget {
             ListTile(
               title: Text('DAVx5'),
               subtitle: Text(L10n.of(context).addContactProviderAccount('DAVx5')),
-              onTap: controller.startDAVx5login,
+              onTap: controller.startCardDAVlogin,
               leading: SvgPicture.asset('assets/logo/contacts/davx5.svg'),
               trailing: const Padding(
                 padding: EdgeInsets.all(16.0),
