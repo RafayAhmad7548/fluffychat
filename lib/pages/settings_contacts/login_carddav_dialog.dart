@@ -20,6 +20,9 @@ class _LoginCardDAVDialogState extends State<LoginCardDAVDialog> {
 
   bool _showPassword = false;
 
+  bool _isLoading = false;
+
+  String? _error;
   String? _serverUrlError;
   String? _usernameError;
   String? _passwordError;
@@ -27,9 +30,11 @@ class _LoginCardDAVDialogState extends State<LoginCardDAVDialog> {
   void _toggleShowPassword() => setState(() => _showPassword = !_showPassword);
 
   Future<void> _validateAndLogin() async {
+    setState(() => _isLoading = true);
+
     if (_serverUrlController.text.isEmpty) {
       setState(() => _serverUrlError = L10n.of(context).pleaseEnterServerUrl);
-    } else if (Uri.tryParse(_serverUrlController.text) != null) {
+    } else if (Uri.tryParse(_serverUrlController.text.trim()) == null) {
       setState(() => _serverUrlError = L10n.of(context).pleaseEnterAValidUrl);
     } else {
       setState(() => _serverUrlError = null);
@@ -46,14 +51,20 @@ class _LoginCardDAVDialogState extends State<LoginCardDAVDialog> {
     }
 
     if (_serverUrlController.text.isEmpty ||  _usernameController.text.isEmpty || _passwordController.text.isEmpty) {
+      setState(() => _isLoading = false);
       return;
     }
 
-    await widget.controller.loginCardDAV(
+    _error = await widget.controller.loginCardDAV(
       serverUrl: _serverUrlController.text,
       username: _usernameController.text,
       password: _passwordController.text,
     );
+
+    setState(() => _isLoading = false);
+    if (_error == null && mounted) {
+      context.pop();
+    }
   }
 
   @override
@@ -119,6 +130,8 @@ class _LoginCardDAVDialogState extends State<LoginCardDAVDialog> {
                 labelText: L10n.of(context).password,
               ),
             ),
+            if (_error != null)
+            Text(_error!, style: const TextStyle(color: Colors.orange))
           ],
         ),
       ),
@@ -137,7 +150,16 @@ class _LoginCardDAVDialogState extends State<LoginCardDAVDialog> {
             foregroundColor: theme.colorScheme.onPrimary,
           ),
           onPressed: _validateAndLogin,
-          child: Text(L10n.of(context).login),
+          child: _isLoading
+            ? SizedBox(
+              width: 20,
+              height: 20,
+              child: CircularProgressIndicator(
+                color: theme.colorScheme.onPrimary,
+                strokeWidth: 2,
+              ),
+            )
+            : Text(L10n.of(context).login),
           // child: controller.loading
           //     ? const LinearProgressIndicator()
           //     : Text(L10n.of(context).login),

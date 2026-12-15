@@ -1,6 +1,6 @@
-import 'package:caldav/caldav.dart';
 import 'package:fluffychat/pages/settings_contacts/login_carddav_dialog.dart';
 import 'package:fluffychat/pages/settings_contacts/settings_contacts_view.dart';
+import 'package:fluffychat/widgets/matrix.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ContactsSettings extends StatefulWidget {
@@ -21,26 +21,23 @@ class ContactsSettingsController extends State<ContactsSettings> {
     );
   }
 
-  Future<void> loginCardDAV({
+  Future<String?> loginCardDAV({
     required String serverUrl,
     required String username,
     required String password,
   }) async {
-    final card = await CardDavClient.connect(
-      baseUrl: serverUrl,
-      username: username,
-      password: password
-    );
+    try {
+      await Matrix.of(context).contactsManager.login(
+        serverUrl: serverUrl,
+        username: username,
+        password: password,
+      );
+    }
+    catch (e) {
+      return e.toString();
+    }
 
-    final books = await card.getAddressBooks();
-    final contacts = await card.getContacts(books.first);
-
-    print(books.first.displayName);
-    print(contacts.last.formattedName);
-
-    
-    print('login success');
-
+    return null;
   }
 
   @override
