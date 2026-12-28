@@ -65,7 +65,7 @@ class ContactsManager {
     try {
       _contactList.clear();
       for (final book in addressBooks) {
-        if (!enabledAddressBooks.contains(book.uid)) return;
+        if (!enabledAddressBooks.contains(book.uid)) continue;
         final contacts = await _cardDavClient?.getContacts(book) ?? [];
         _contactList.addAll(contacts);
       }
