@@ -2873,6 +2873,14 @@
             }
         }
     },
+    "manageContactProviderAccount": "Manage your {provider} account.",
+    "@manageContactProviderAccount": {
+        "placeholders": {
+            "provider": {
+                "type": "String"
+            }
+        }
+    },
     "serverUrl": "Server URL",
 	"pleaseEnterServerUrl": "Please enter the Server URL",
 	"pleaseEnterAValidUrl": "Please enter a valid URL"
