@@ -2,10 +2,12 @@ import 'dart:async';
 
 import 'package:caldav/caldav.dart';
 import 'package:fluffychat/l10n/l10n.dart';
+import 'package:fluffychat/utils/adaptive_bottom_sheet.dart';
 import 'package:fluffychat/utils/contacts_manager.dart';
 import 'package:fluffychat/widgets/avatar.dart';
 import 'package:fluffychat/widgets/future_loading_dialog.dart';
 import 'package:fluffychat/widgets/matrix.dart';
+import 'package:fluffychat/widgets/new_contact_bottom_sheet.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -27,6 +29,14 @@ class _SaveConntactBottomSheetState extends State<SaveConntactBottomSheet> {
   
   late final List<Contact> _allContacts = contactsManager.contactList;
   late List<Contact> _contacts = _allContacts;
+
+  void _showNewContactSheet() {
+    context.pop();
+    showAdaptiveBottomSheet(
+      context: context,
+      builder: (context) => NewContactBottomSheet(matrixID: widget.matrixID),
+    );
+  }
 
   Future<void> _saveContact(Contact contact) async {
     final result = await showFutureLoadingDialog<bool>(
@@ -113,7 +123,7 @@ class _SaveConntactBottomSheetState extends State<SaveConntactBottomSheet> {
                       radius: Avatar.defaultSize / 2,
                       child: const Icon(Icons.person_add_alt_outlined),
                     ),
-                    onTap: () {},
+                    onTap: _showNewContactSheet,
                   );
                 }
                 final contact = _contacts[index - 1];

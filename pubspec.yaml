@@ -99,6 +99,7 @@ dependencies:
     git:
       url: https://github.com/aetherity/caldav
       ref: main
+  phone_numbers_parser: ^9.2.8
 
 dev_dependencies:
   dart_code_linter: ^4.4.5

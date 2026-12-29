@@ -101,6 +101,35 @@ class ContactsManager {
     ),
   );
 
+  Future<bool> createNewContact({
+    required AddressBook addressBook,
+    required String name,
+    required String phoneNumber,
+    required String matrixID,
+  }) async {
+    try {
+      final contact = Contact(
+        uid: const Uuid().v4(),
+        addressBookId: addressBook.uid,
+        formattedName: name,
+        phones: phoneNumber.isNotEmpty ? [
+          VCardTypedValue(value: phoneNumber),
+        ] : const [],
+        extraProperties: [
+          VCardRawProperty(name: _vCardmatrixIDKey, value: matrixID),
+        ]
+      );
+      await _cardDavClient?.createContact(addressBook, contact);
+      _contactList.add(contact);
+
+      return true;
+    }
+    catch (e) {
+      Logs().w('[ContactsManager] creating new contact failed', e);
+      return false;
+    }
+  }
+
   Future<bool> saveToExistingContact(Contact contact, String matrixID) async {
     try {
       final updatedContact = contact.copyWith(

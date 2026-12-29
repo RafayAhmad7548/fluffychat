@@ -2887,5 +2887,12 @@
 	"saveContact": "Save Contact",
 	"createNewContact": "Create new contact",
 	"contactSaved": "Contact saved.",
-	"failedToSaveContact": "Failed to save contact. Please try again."
+	"failedToSaveContact": "Failed to save contact. Please try again.",
+	"phoneNumberOptional": "Phone Number (Optional)",
+	"pleaseEnterContactName": "Please enter the contact name.",
+	"invalidPhoneNumber": "Invalid phone number.",
+	"addressBook": "Address Book",
+	"pickAnAddressBook": "Pick an address book.",
+	"contactCreated": "Contact created.",
+	"failedToCreateContact": "Failed to create contact. Please try again."
 }
