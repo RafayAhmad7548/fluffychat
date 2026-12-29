@@ -5,12 +5,14 @@
 
 import 'package:fluffychat/config/themes.dart';
 import 'package:fluffychat/l10n/l10n.dart';
+import 'package:fluffychat/utils/adaptive_bottom_sheet.dart';
 import 'package:fluffychat/utils/date_time_extension.dart';
 import 'package:fluffychat/utils/fluffy_share.dart';
 import 'package:fluffychat/widgets/adaptive_dialogs/adaptive_dialog_action.dart';
 import 'package:fluffychat/widgets/adaptive_dialogs/show_text_input_dialog.dart';
 import 'package:fluffychat/widgets/avatar.dart';
 import 'package:fluffychat/widgets/presence_builder.dart';
+import 'package:fluffychat/widgets/save_conntact_bottom_sheet.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_linkify/flutter_linkify.dart';
 import 'package:go_router/go_router.dart';
@@ -45,6 +47,7 @@ class UserDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final client = Matrix.of(context).client;
+    final contactsManager = Matrix.of(context).contactsManager;
     final directChatRoomId = client.getDirectChatFromUserId(profile.userId);
     final displayname =
         profile.displayName ??
@@ -246,6 +249,21 @@ class UserDialog extends StatelessWidget {
                   ),
                 ],
               ),
+              if (client.userID != profile.userId && 
+                  !contactsManager.isContactSaved(profile.userId))
+                AdaptiveDialogInkWell(
+                  onTap: () {
+                    context.pop();
+                    showAdaptiveBottomSheet(
+                      context: context,
+                      builder: (context) => SaveConntactBottomSheet(matrixID: profile.userId),
+                    );
+                  },
+                  child: Text(
+                    L10n.of(context).saveContact,
+                    style: TextStyle(color: theme.colorScheme.secondary),
+                  ),
+                ),
               AdaptiveDialogInkWell(
                 onTap: client.userID == profile.userId
                     ? null

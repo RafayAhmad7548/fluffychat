@@ -2883,5 +2883,9 @@
     },
     "serverUrl": "Server URL",
 	"pleaseEnterServerUrl": "Please enter the Server URL",
-	"pleaseEnterAValidUrl": "Please enter a valid URL"
+	"pleaseEnterAValidUrl": "Please enter a valid URL",
+	"saveContact": "Save Contact",
+	"createNewContact": "Create new contact",
+	"contactSaved": "Contact saved.",
+	"failedToSaveContact": "Failed to save contact. Please try again."
 }

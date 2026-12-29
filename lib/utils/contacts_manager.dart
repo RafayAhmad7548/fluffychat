@@ -1,12 +1,17 @@
+import 'dart:collection';
+
 import 'package:caldav/caldav.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:matrix/matrix_api_lite/utils/logs.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:uuid/uuid.dart';
 
 class ContactsManager {
   CardDavClient? _cardDavClient;
   final _secureStorage = FlutterSecureStorage();
   late final SharedPreferences _sharedPrefs;
+
+  static const _vCardmatrixIDKey = 'X-MATRIX-ID';
 
   final String _enabledAddressBooksKey = 'carddav_enabled_address_books';
   final String _serverUrlKey = 'carddav_server_url';
@@ -14,6 +19,7 @@ class ContactsManager {
   final String _passwordKey = 'carddav_password';
 
   final List<Contact> _contactList = [];
+  List<Contact> get contactList => UnmodifiableListView(_contactList);
 
   bool get cardDAVLoggedIn => _cardDavClient != null;
 
@@ -72,6 +78,35 @@ class ContactsManager {
     }
     catch (e) {
       Logs().w('[ContactsManager] loadContacts failed', e);
+    }
+  }
+
+  bool isContactSaved(String matrixID) => _contactList.any(
+    (contact) => contact.extraProperties.any(
+      (property) => 
+        property.name == _vCardmatrixIDKey && property.value == matrixID
+    ),
+  );
+
+  Future<bool> saveToExistingContact(Contact contact, String matrixID) async {
+    try {
+      final updatedContact = contact.copyWith(
+        extraProperties: [
+          ...contact.extraProperties,
+          VCardRawProperty(
+            name: _vCardmatrixIDKey,
+            value: matrixID,
+          ),
+        ]
+      );
+      await _cardDavClient?.updateContact(updatedContact);
+      final index = _contactList.indexWhere((c) => c.uid == contact.uid);
+      if (index != -1) _contactList[index] = updatedContact;
+      return true;
+    }
+    catch (e) {
+      Logs().w('[ContactsManager] saving to existing contact failed', e);
+      return false;
     }
   }
 
