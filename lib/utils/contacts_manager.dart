@@ -152,6 +152,15 @@ class ContactsManager {
     }
   }
 
+  String? getContactDisplayname(String matrixID) {
+    final contacts = _contactList.where(
+      (contact) => contact.extraProperties.any(
+        (property) => property.name == _vCardmatrixIDKey && property.value == matrixID
+      )
+    );
+    return contacts.firstOrNull?.formattedName;
+  }
+
   void dispose() {
     _cardDavClient?.close();
   }
