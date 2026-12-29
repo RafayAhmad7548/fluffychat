@@ -11,6 +11,7 @@ import 'package:fluffychat/config/app_config.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/pages/chat_list/active_call_indicator.dart';
 import 'package:fluffychat/pages/chat_list/unread_bubble.dart';
+import 'package:fluffychat/utils/contact_extensions.dart';
 import 'package:fluffychat/utils/localized_exception_extension.dart';
 import 'package:fluffychat/utils/matrix_live_kit_calls/matrix_live_kit_call.dart';
 import 'package:fluffychat/utils/stream_extension.dart';
@@ -492,7 +493,9 @@ class _SpaceViewState extends State<SpaceView> {
                         final displayname =
                             item.name ??
                             item.canonicalAlias ??
-                            joinedRoom?.getLocalizedDisplayname() ??
+                            joinedRoom?.getContactDisplayname(
+                              Matrix.of(context).contactsManager,
+                            ) ??
                             L10n.of(context).emptyChat;
                         final avatarUrl = item.avatarUrl ?? joinedRoom?.avatar;
                         if (!displayname.toLowerCase().contains(filter)) {

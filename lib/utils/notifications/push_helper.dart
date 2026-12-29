@@ -252,6 +252,7 @@ Future<void> _tryPushHelper(
       : null;
   messagingStyleInformation?.messages?.add(newMessage);
 
+  // TODO: replae with getContactDisplayname
   final roomName = event.room.getLocalizedDisplayname(MatrixLocals(l10n));
 
   final notificationGroupId = event.room.isDirectChat
@@ -357,6 +358,7 @@ Future<void> _tryPushHelper(
     iOS: iOSPlatformChannelSpecifics,
   );
 
+  // TODO: replae with getContactDisplayname
   final title = event.room.getLocalizedDisplayname(MatrixLocals(l10n));
 
   if (PlatformInfos.isAndroid && messagingStyleInformation == null) {

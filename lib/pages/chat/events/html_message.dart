@@ -9,9 +9,11 @@ import 'package:fluffychat/config/setting_keys.dart';
 import 'package:fluffychat/config/themes.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/utils/code_highlight_theme.dart';
+import 'package:fluffychat/utils/contact_extensions.dart';
 import 'package:fluffychat/utils/event_checkbox_extension.dart';
 import 'package:fluffychat/widgets/avatar.dart';
 import 'package:fluffychat/widgets/future_loading_dialog.dart';
+import 'package:fluffychat/widgets/matrix.dart';
 import 'package:fluffychat/widgets/mxc_image.dart';
 import 'package:flutter_linkify/flutter_linkify.dart';
 import 'package:highlight/highlight.dart' show highlight;
@@ -212,7 +214,11 @@ class HtmlMessage extends StatelessWidget {
                 : this.room.client.getRoomByAlias(matrixId);
             return WidgetSpan(
               child: MatrixPill(
-                name: room?.getLocalizedDisplayname() ?? matrixId,
+                name:
+                    room?.getContactDisplayname(
+                      Matrix.of(context).contactsManager,
+                    ) ??
+                    matrixId,
                 avatar: room?.avatar,
                 uri: href,
                 outerContext: context,

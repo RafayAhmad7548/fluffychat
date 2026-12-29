@@ -58,6 +58,7 @@ Future<void> showLocalNotification(
     }
   }
 
+  // TODO: replae with getContactDisplayname
   final title = event.room.getLocalizedDisplayname(MatrixLocals(l10n));
   var body = event.calcLocalizedBody(
     MatrixLocals(l10n),

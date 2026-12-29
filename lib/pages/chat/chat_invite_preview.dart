@@ -5,7 +5,9 @@
 
 import 'package:fluffychat/config/app_config.dart';
 import 'package:fluffychat/l10n/l10n.dart';
+import 'package:fluffychat/utils/contact_extensions.dart';
 import 'package:fluffychat/widgets/avatar.dart';
+import 'package:fluffychat/widgets/matrix.dart';
 import 'package:fluffychat/widgets/mxc_image_viewer.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart';
@@ -42,7 +44,9 @@ class ChatInvitePreview extends StatelessWidget {
           children: [
             Avatar(
               mxContent: roomAvatar,
-              name: room.getLocalizedDisplayname(),
+              name: room.getContactDisplayname(
+                Matrix.of(context).contactsManager,
+              ),
               size: Avatar.defaultSize * 2.5,
               onTap: roomAvatar != null
                   ? () => showDialog(

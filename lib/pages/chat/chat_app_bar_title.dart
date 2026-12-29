@@ -6,11 +6,13 @@
 import 'package:fluffychat/config/themes.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/pages/chat/chat.dart';
+import 'package:fluffychat/utils/contact_extensions.dart';
 import 'package:fluffychat/utils/date_time_extension.dart';
 import 'package:fluffychat/utils/matrix_sdk_extensions/matrix_locals.dart';
 import 'package:fluffychat/utils/sync_status_localization.dart';
 import 'package:fluffychat/utils/verified_room_extension.dart';
 import 'package:fluffychat/widgets/avatar.dart';
+import 'package:fluffychat/widgets/matrix.dart';
 import 'package:fluffychat/widgets/presence_builder.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -46,7 +48,8 @@ class ChatAppBarTitle extends StatelessWidget {
             tag: 'content_banner',
             child: Avatar(
               mxContent: room.avatar,
-              name: room.getLocalizedDisplayname(
+              name: room.getContactDisplayname(
+                Matrix.of(context).contactsManager,
                 MatrixLocals(L10n.of(context)),
               ),
               size: 32,
@@ -69,7 +72,8 @@ class ChatAppBarTitle extends StatelessWidget {
                       ),
                     Expanded(
                       child: Text(
-                        room.getLocalizedDisplayname(
+                        room.getContactDisplayname(
+                          Matrix.of(context).contactsManager,
                           MatrixLocals(L10n.of(context)),
                         ),
                         maxLines: 1,
