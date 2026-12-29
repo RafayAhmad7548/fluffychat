@@ -199,7 +199,9 @@ class HtmlMessage extends StatelessWidget {
             return WidgetSpan(
               child: MatrixPill(
                 key: Key('user_pill_$matrixId'),
-                name: user.calcDisplayname(),
+                name: user.getContactDisplayname(
+                  Matrix.of(context).contactsManager,
+                ),
                 avatar: user.avatarUrl,
                 uri: href,
                 outerContext: context,

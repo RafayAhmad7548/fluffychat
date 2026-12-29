@@ -5,6 +5,7 @@
 
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/pages/invitation_selection/invitation_selection.dart';
+import 'package:fluffychat/utils/contact_extensions.dart';
 import 'package:fluffychat/widgets/avatar.dart';
 import 'package:fluffychat/widgets/layouts/max_width_body.dart';
 import 'package:fluffychat/widgets/matrix.dart';
@@ -131,10 +132,10 @@ class InvitationSelectionView extends StatelessWidget {
                                   user: contacts[i],
                                   profile: Profile(
                                     avatarUrl: contacts[i].avatarUrl,
-                                    displayName:
-                                        contacts[i].displayName ??
-                                        contacts[i].id.localpart ??
-                                        L10n.of(context).user,
+                                    displayName: contacts[i]
+                                        .getContactDisplayname(
+                                          Matrix.of(context).contactsManager,
+                                        ),
                                     userId: contacts[i].id,
                                   ),
                                   membership: participants[contacts[i].id],

@@ -6,6 +6,7 @@
 import 'package:fluffychat/config/app_config.dart';
 import 'package:fluffychat/config/themes.dart';
 import 'package:fluffychat/pages/chat/chat.dart';
+import 'package:fluffychat/utils/contact_extensions.dart';
 import 'package:fluffychat/widgets/avatar.dart';
 import 'package:fluffychat/widgets/matrix.dart';
 import 'package:fluffychat/widgets/typing_animation.dart';
@@ -64,7 +65,9 @@ class TypingIndicators extends StatelessWidget {
                         Avatar(
                           size: avatarSize,
                           mxContent: typingUsers.first.avatarUrl,
-                          name: typingUsers.first.calcDisplayname(),
+                          name: typingUsers.first.getContactDisplayname(
+                            Matrix.of(context).contactsManager,
+                          ),
                         ),
                       if (typingUsers.length == 2)
                         Padding(
@@ -75,7 +78,9 @@ class TypingIndicators extends StatelessWidget {
                                 ? typingUsers.last.avatarUrl
                                 : null,
                             name: typingUsers.length == 2
-                                ? typingUsers.last.calcDisplayname()
+                                ? typingUsers.last.getContactDisplayname(
+                                    Matrix.of(context).contactsManager,
+                                  )
                                 : '+${typingUsers.length - 1}',
                           ),
                         ),

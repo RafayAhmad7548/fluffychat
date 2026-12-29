@@ -4,6 +4,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:fluffychat/l10n/l10n.dart';
+import 'package:fluffychat/utils/contact_extensions.dart';
+import 'package:fluffychat/widgets/matrix.dart';
 import 'package:flutter/widgets.dart';
 import 'package:matrix/matrix.dart';
 
@@ -23,18 +25,26 @@ extension RoomStatusExtension on Room {
     } else if (typingUsers.length == 1) {
       typingText = L10n.of(context).isTyping;
       if (typingUsers.first.id != directChatMatrixID) {
-        typingText = L10n.of(
-          context,
-        ).userIsTyping(typingUsers.first.calcDisplayname());
+        typingText = L10n.of(context).userIsTyping(
+          typingUsers.first.getContactDisplayname(
+            Matrix.of(context).contactsManager,
+          ),
+        );
       }
     } else if (typingUsers.length == 2) {
       typingText = L10n.of(context).userAndUserAreTyping(
-        typingUsers.first.calcDisplayname(),
-        typingUsers[1].calcDisplayname(),
+        typingUsers.first.getContactDisplayname(
+          Matrix.of(context).contactsManager,
+        ),
+        typingUsers[1].getContactDisplayname(
+          Matrix.of(context).contactsManager,
+        ),
       );
     } else if (typingUsers.length > 2) {
       typingText = L10n.of(context).userAndOthersAreTyping(
-        typingUsers.first.calcDisplayname(),
+        typingUsers.first.getContactDisplayname(
+          Matrix.of(context).contactsManager,
+        ),
         (typingUsers.length - 1),
       );
     }

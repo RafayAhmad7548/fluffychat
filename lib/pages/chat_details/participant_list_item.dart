@@ -5,6 +5,8 @@
 
 import 'package:fluffychat/config/app_config.dart';
 import 'package:fluffychat/l10n/l10n.dart';
+import 'package:fluffychat/utils/contact_extensions.dart';
+import 'package:fluffychat/widgets/matrix.dart';
 import 'package:fluffychat/widgets/member_actions_popup_menu_button.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart';
@@ -55,7 +57,7 @@ class ParticipantListItem extends StatelessWidget {
             ),
           Expanded(
             child: Text(
-              user.calcDisplayname(),
+              user.getContactDisplayname(Matrix.of(context).contactsManager),
               overflow: TextOverflow.ellipsis,
             ),
           ),
@@ -105,7 +107,7 @@ class ParticipantListItem extends StatelessWidget {
         opacity: user.membership == Membership.join ? 1 : 0.5,
         child: Avatar(
           mxContent: user.avatarUrl,
-          name: user.calcDisplayname(),
+          name: user.getContactDisplayname(Matrix.of(context).contactsManager),
           presenceUserId: user.stateKey,
         ),
       ),

@@ -20,38 +20,55 @@ class SettingsContactsView extends StatelessWidget {
         automaticallyImplyLeading: !FluffyThemes.isColumnMode(context),
         centerTitle: FluffyThemes.isColumnMode(context),
       ),
-      body: controller.loading 
-        ? Center(child: CircularProgressIndicator()) 
-        : MaxWidthBody(
-          child: Column(
-            children: [
-              controller.cardDAVLoggedIn 
-                ? ExpansionTile(
-                  title: Text('DAVx5'),
-                  subtitle: Text(L10n.of(context).manageContactProviderAccount('DAVx5')),
-                  leading: SvgPicture.asset('assets/logo/contacts/davx5.svg'),
-                  initiallyExpanded: true,
-                  children: controller.addressBooks.map((book) => SwitchListTile(
-                    title: Text(book.displayName),
-                    subtitle: book.description != null ? Text(book.description!) : null,
-                    value: controller.enabledAddressBooks.contains(book.uid),
-                    onChanged: (enabled) => controller.onAddressBookToggle(enabled, book.uid),
-                  )).toList(),
-                )
-                : ListTile(
-                  title: Text('DAVx5'),
-                  subtitle: Text(L10n.of(context).addContactProviderAccount('DAVx5')),
-                  onTap: controller.startCardDAVlogin,
-                  leading: SvgPicture.asset('assets/logo/contacts/davx5.svg'),
-                  trailing: const Padding(
-                    padding: EdgeInsets.all(16.0),
-                    child: Icon(Icons.chevron_right_outlined),
-                  ),
-                )
-            ],
-          )
-        ),
+      body: controller.loading
+          ? Center(child: CircularProgressIndicator())
+          : MaxWidthBody(
+              child: Column(
+                children: [
+                  controller.cardDAVLoggedIn
+                      ? ExpansionTile(
+                          title: Text('DAVx5'),
+                          subtitle: Text(
+                            L10n.of(
+                              context,
+                            ).manageContactProviderAccount('DAVx5'),
+                          ),
+                          leading: SvgPicture.asset(
+                            'assets/logo/contacts/davx5.svg',
+                          ),
+                          initiallyExpanded: true,
+                          children: controller.addressBooks
+                              .map(
+                                (book) => SwitchListTile(
+                                  title: Text(book.displayName),
+                                  subtitle: book.description != null
+                                      ? Text(book.description!)
+                                      : null,
+                                  value: controller.enabledAddressBooks
+                                      .contains(book.uid),
+                                  onChanged: (enabled) => controller
+                                      .onAddressBookToggle(enabled, book.uid),
+                                ),
+                              )
+                              .toList(),
+                        )
+                      : ListTile(
+                          title: Text('DAVx5'),
+                          subtitle: Text(
+                            L10n.of(context).addContactProviderAccount('DAVx5'),
+                          ),
+                          onTap: controller.startCardDAVlogin,
+                          leading: SvgPicture.asset(
+                            'assets/logo/contacts/davx5.svg',
+                          ),
+                          trailing: const Padding(
+                            padding: EdgeInsets.all(16.0),
+                            child: Icon(Icons.chevron_right_outlined),
+                          ),
+                        ),
+                ],
+              ),
+            ),
     );
   }
-
 }

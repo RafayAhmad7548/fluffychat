@@ -42,11 +42,11 @@ class ContactsManager {
         password: password,
       );
 
-      final enabledAddressBooks = _sharedPrefs.getStringList(_enabledAddressBooksKey) ?? [];
+      final enabledAddressBooks =
+          _sharedPrefs.getStringList(_enabledAddressBooksKey) ?? [];
       await loadAddressBooks();
       await loadContacts(enabledAddressBooks.toSet());
-    }
-    catch (e) {
+    } catch (e) {
       Logs().w('[ContactsManager] intiliazation failed', e);
     }
   }
@@ -59,7 +59,7 @@ class ContactsManager {
     _cardDavClient = await CardDavClient.connect(
       baseUrl: serverUrl,
       username: username,
-      password: password
+      password: password,
     );
 
     await _secureStorage.write(key: _serverUrlKey, value: serverUrl);
@@ -72,8 +72,7 @@ class ContactsManager {
       final books = await _cardDavClient?.getAddressBooks() ?? [];
       _addressBooks.clear();
       _addressBooks.addAll(books);
-    }
-    catch (e) {
+    } catch (e) {
       Logs().w('[ContactsManager] loadAddressBooks failed', e);
     }
   }
@@ -88,16 +87,15 @@ class ContactsManager {
       }
       _contactList.clear();
       _contactList.addAll(contacts);
-    }
-    catch (e) {
+    } catch (e) {
       Logs().w('[ContactsManager] loadContacts failed', e);
     }
   }
 
   bool isContactSaved(String matrixID) => _contactList.any(
     (contact) => contact.extraProperties.any(
-      (property) => 
-        property.name == _vCardmatrixIDKey && property.value == matrixID
+      (property) =>
+          property.name == _vCardmatrixIDKey && property.value == matrixID,
     ),
   );
 
@@ -112,19 +110,18 @@ class ContactsManager {
         uid: const Uuid().v4(),
         addressBookId: addressBook.uid,
         formattedName: name,
-        phones: phoneNumber.isNotEmpty ? [
-          VCardTypedValue(value: phoneNumber),
-        ] : const [],
+        phones: phoneNumber.isNotEmpty
+            ? [VCardTypedValue(value: phoneNumber)]
+            : const [],
         extraProperties: [
           VCardRawProperty(name: _vCardmatrixIDKey, value: matrixID),
-        ]
+        ],
       );
       await _cardDavClient?.createContact(addressBook, contact);
       _contactList.add(contact);
 
       return true;
-    }
-    catch (e) {
+    } catch (e) {
       Logs().w('[ContactsManager] creating new contact failed', e);
       return false;
     }
@@ -135,18 +132,14 @@ class ContactsManager {
       final updatedContact = contact.copyWith(
         extraProperties: [
           ...contact.extraProperties,
-          VCardRawProperty(
-            name: _vCardmatrixIDKey,
-            value: matrixID,
-          ),
-        ]
+          VCardRawProperty(name: _vCardmatrixIDKey, value: matrixID),
+        ],
       );
       await _cardDavClient?.updateContact(updatedContact);
       final index = _contactList.indexWhere((c) => c.uid == contact.uid);
       if (index != -1) _contactList[index] = updatedContact;
       return true;
-    }
-    catch (e) {
+    } catch (e) {
       Logs().w('[ContactsManager] saving to existing contact failed', e);
       return false;
     }
@@ -155,8 +148,9 @@ class ContactsManager {
   String? getContactDisplayname(String matrixID) {
     final contacts = _contactList.where(
       (contact) => contact.extraProperties.any(
-        (property) => property.name == _vCardmatrixIDKey && property.value == matrixID
-      )
+        (property) =>
+            property.name == _vCardmatrixIDKey && property.value == matrixID,
+      ),
     );
     return contacts.firstOrNull?.formattedName;
   }
@@ -164,5 +158,4 @@ class ContactsManager {
   void dispose() {
     _cardDavClient?.close();
   }
-
 }

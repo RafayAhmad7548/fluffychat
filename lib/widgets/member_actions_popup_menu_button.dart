@@ -4,6 +4,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:fluffychat/l10n/l10n.dart';
+import 'package:fluffychat/utils/contact_extensions.dart';
+import 'package:fluffychat/widgets/matrix.dart';
 import 'package:fluffychat/widgets/permission_slider_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart';
@@ -22,7 +24,9 @@ Future<void> showMemberActionsPopupMenu({
   final l10n = L10n.of(context);
   final scaffoldMessenger = ScaffoldMessenger.of(context);
   final theme = Theme.of(context);
-  final displayname = user.calcDisplayname();
+  final displayname = user.getContactDisplayname(
+    Matrix.of(context).contactsManager,
+  );
   final isMe = user.room.client.userID == user.id;
 
   final overlay = Overlay.of(context).context.findRenderObject() as RenderBox;

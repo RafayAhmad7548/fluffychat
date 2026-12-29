@@ -106,10 +106,7 @@ void main(List<String> args) => runZonedGuarded(() async {
 
   // Initialize Media Kit Video Player for Desktop
   if (PlatformInfos.isLinux || PlatformInfos.isWindows) {
-    VideoPlayerMediaKit.ensureInitialized(
-      linux: true,
-      windows: true,
-    );
+    VideoPlayerMediaKit.ensureInitialized(linux: true, windows: true);
   }
   final clients = await ClientManager.getClients(store: store);
 

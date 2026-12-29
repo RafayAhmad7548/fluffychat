@@ -17,16 +17,16 @@ class SaveConntactBottomSheet extends StatefulWidget {
   final String matrixID;
 
   @override
-  State<SaveConntactBottomSheet> createState() => _SaveConntactBottomSheetState();
+  State<SaveConntactBottomSheet> createState() =>
+      _SaveConntactBottomSheetState();
 }
 
 class _SaveConntactBottomSheetState extends State<SaveConntactBottomSheet> {
-
   ContactsManager get contactsManager => Matrix.of(context).contactsManager;
 
   final _searchController = TextEditingController();
   Timer? _debounce;
-  
+
   late final List<Contact> _allContacts = contactsManager.contactList;
   late List<Contact> _contacts = _allContacts;
 
@@ -41,10 +41,8 @@ class _SaveConntactBottomSheetState extends State<SaveConntactBottomSheet> {
   Future<void> _saveContact(Contact contact) async {
     final result = await showFutureLoadingDialog<bool>(
       context: context,
-      future: () => contactsManager.saveToExistingContact(
-        contact,
-        widget.matrixID,
-      ),
+      future: () =>
+          contactsManager.saveToExistingContact(contact, widget.matrixID),
     );
     final success = result.asValue?.value ?? false;
 
@@ -53,17 +51,15 @@ class _SaveConntactBottomSheetState extends State<SaveConntactBottomSheet> {
 
     final theme = Theme.of(context);
     final message = success
-      ? L10n.of(context).contactSaved
-      : L10n.of(context).failedToSaveContact;
+        ? L10n.of(context).contactSaved
+        : L10n.of(context).failedToSaveContact;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         backgroundColor: success ? null : theme.colorScheme.error,
         content: Text(
           message,
-          style: TextStyle(
-            color: success ? null : theme.colorScheme.onError,
-          ),
-        )
+          style: TextStyle(color: success ? null : theme.colorScheme.onError),
+        ),
       ),
     );
   }
@@ -100,12 +96,15 @@ class _SaveConntactBottomSheetState extends State<SaveConntactBottomSheet> {
                   setState(() {
                     if (value.isEmpty) {
                       _contacts = _allContacts;
-                    }
-                    else {
+                    } else {
                       final query = value.trim().toLowerCase();
                       _contacts = _allContacts
-                        .where((contact) => contact.formattedName.toLowerCase().contains(query))
-                        .toList();
+                          .where(
+                            (contact) => contact.formattedName
+                                .toLowerCase()
+                                .contains(query),
+                          )
+                          .toList();
                     }
                   });
                 });
@@ -132,7 +131,7 @@ class _SaveConntactBottomSheetState extends State<SaveConntactBottomSheet> {
                   leading: Avatar(name: contact.formattedName),
                   onTap: () => _saveContact(contact),
                 );
-              }
+              },
             ),
           ),
         ],

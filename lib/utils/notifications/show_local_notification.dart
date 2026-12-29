@@ -70,6 +70,7 @@ Future<void> showLocalNotification(
   if (!event.room.isDirectChat) {
     final sender =
         await event.fetchSenderUser() ?? event.senderFromMemoryOrFallback;
+    // TODO: replae with getContactDisplayname
     body = l10n.senderMessage(sender.calcDisplayname(), body);
   }
   final avatarUrl = event.room.avatar;

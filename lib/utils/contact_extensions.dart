@@ -1,19 +1,27 @@
 import 'package:fluffychat/utils/contacts_manager.dart';
 import 'package:matrix/matrix.dart';
 
-extension ContactExtension on Room {
-  
+extension RoomContactExtension on Room {
   String getContactDisplayname(
-    ContactsManager contactsManager,
-    [MatrixLocalizations i18n = const MatrixDefaultLocalizations()]
-  ) {
+    ContactsManager contactsManager, [
+    MatrixLocalizations i18n = const MatrixDefaultLocalizations(),
+  ]) {
     String? contactDisplayName;
     if (isDirectChat) {
-      contactDisplayName = contactsManager
-        .getContactDisplayname(directChatMatrixID!);
+      contactDisplayName = contactsManager.getContactDisplayname(
+        directChatMatrixID!,
+      );
     }
-    return contactDisplayName 
-      ?? getLocalizedDisplayname(i18n);
+    return contactDisplayName ?? getLocalizedDisplayname(i18n);
   }
+}
 
+extension UserContactExtension on User {
+  String getContactDisplayname(
+    ContactsManager contactsManager, {
+    MatrixLocalizations i18n = const MatrixDefaultLocalizations(),
+  }) {
+    return contactsManager.getContactDisplayname(id) ??
+        calcDisplayname(i18n: i18n);
+  }
 }

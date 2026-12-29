@@ -6,8 +6,10 @@
 import 'package:fluffychat/config/themes.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/pages/chat/utd_dialog.dart';
+import 'package:fluffychat/utils/contact_extensions.dart';
 import 'package:fluffychat/utils/matrix_sdk_extensions/matrix_locals.dart';
 import 'package:fluffychat/widgets/avatar.dart';
+import 'package:fluffychat/widgets/matrix.dart';
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart';
@@ -64,7 +66,9 @@ class StateMessage extends StatelessWidget {
                                   padding: const EdgeInsets.only(right: 4.0),
                                   child: Avatar(
                                     name: event.senderFromMemoryOrFallback
-                                        .calcDisplayname(),
+                                        .getContactDisplayname(
+                                          Matrix.of(context).contactsManager,
+                                        ),
                                     size: 14,
                                     mxContent: event
                                         .senderFromMemoryOrFallback

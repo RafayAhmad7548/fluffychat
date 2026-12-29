@@ -134,6 +134,7 @@ class MatrixState extends State<Matrix> {
     }
     return widget.clients[_activeClient];
   }
+
   List<Client?>? get currentBundle {
     if (!hasComplexBundles) {
       return List.from(widget.clients);

@@ -6,14 +6,13 @@ import 'package:material_ui/material_ui.dart';
 class LoginCardDAVDialog extends StatefulWidget {
   final ContactsSettingsController controller;
 
-  const LoginCardDAVDialog(this.controller, {super.key });
+  const LoginCardDAVDialog(this.controller, {super.key});
 
   @override
   State<LoginCardDAVDialog> createState() => _LoginCardDAVDialogState();
 }
 
 class _LoginCardDAVDialogState extends State<LoginCardDAVDialog> {
-
   final _serverUrlController = TextEditingController();
   final _usernameController = TextEditingController();
   final _passwordController = TextEditingController();
@@ -50,7 +49,9 @@ class _LoginCardDAVDialogState extends State<LoginCardDAVDialog> {
       setState(() => _passwordError = null);
     }
 
-    if (_serverUrlController.text.isEmpty ||  _usernameController.text.isEmpty || _passwordController.text.isEmpty) {
+    if (_serverUrlController.text.isEmpty ||
+        _usernameController.text.isEmpty ||
+        _passwordController.text.isEmpty) {
       setState(() => _isLoading = false);
       return;
     }
@@ -131,16 +132,14 @@ class _LoginCardDAVDialogState extends State<LoginCardDAVDialog> {
               ),
             ),
             if (_error != null)
-            Text(_error!, style: const TextStyle(color: Colors.orange))
+              Text(_error!, style: const TextStyle(color: Colors.orange)),
           ],
         ),
       ),
       actions: [
         TextButton(
           onPressed: () => context.pop(),
-          style: TextButton.styleFrom(
-            foregroundColor: theme.colorScheme.error,
-          ),
+          style: TextButton.styleFrom(foregroundColor: theme.colorScheme.error),
           child: Text(L10n.of(context).cancel),
         ),
         TextButton(
@@ -151,15 +150,15 @@ class _LoginCardDAVDialogState extends State<LoginCardDAVDialog> {
           ),
           onPressed: _validateAndLogin,
           child: _isLoading
-            ? SizedBox(
-              width: 20,
-              height: 20,
-              child: CircularProgressIndicator(
-                color: theme.colorScheme.onPrimary,
-                strokeWidth: 2,
-              ),
-            )
-            : Text(L10n.of(context).login),
+              ? SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(
+                    color: theme.colorScheme.onPrimary,
+                    strokeWidth: 2,
+                  ),
+                )
+              : Text(L10n.of(context).login),
           // child: controller.loading
           //     ? const LinearProgressIndicator()
           //     : Text(L10n.of(context).login),

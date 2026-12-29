@@ -11,6 +11,7 @@ import 'package:fluffychat/config/setting_keys.dart';
 import 'package:fluffychat/config/themes.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/utils/adaptive_bottom_sheet.dart';
+import 'package:fluffychat/utils/contact_extensions.dart';
 import 'package:fluffychat/utils/date_time_extension.dart';
 import 'package:fluffychat/utils/file_description.dart';
 import 'package:fluffychat/utils/matrix_sdk_extensions/matrix_locals.dart';
@@ -295,7 +296,9 @@ class Message extends StatelessWidget {
                             final user = snapshot.data ?? sender;
                             return Avatar(
                               mxContent: user.avatarUrl,
-                              name: user.calcDisplayname(),
+                              name: user.getContactDisplayname(
+                                Matrix.of(context).contactsManager,
+                              ),
                               onTap: () => showMemberActionsPopupMenu(
                                 context: context,
                                 user: user,
@@ -344,8 +347,17 @@ class Message extends StatelessWidget {
                                       future: event.fetchSenderUser(),
                                       builder: (context, snapshot) {
                                         final displayname =
-                                            snapshot.data?.calcDisplayname() ??
-                                            sender.calcDisplayname();
+                                            snapshot.data
+                                                ?.getContactDisplayname(
+                                                  Matrix.of(
+                                                    context,
+                                                  ).contactsManager,
+                                                ) ??
+                                            sender.getContactDisplayname(
+                                              Matrix.of(
+                                                context,
+                                              ).contactsManager,
+                                            );
                                         return ConstrainedBox(
                                           constraints: BoxConstraints(
                                             maxWidth: 200,
@@ -879,7 +891,7 @@ class Message extends StatelessWidget {
                               onPressed: () => enterThread(event.eventId),
                               icon: const Icon(Icons.message),
                               label: Text(
-                                '${L10n.of(context).countReplies(threadChildren.length)} | ${L10n.of(context).senderMessage(threadChildren.first.senderId == event.room.client.userID ? L10n.of(context).you : threadChildren.first.senderFromMemoryOrFallback.calcDisplayname(), threadChildren.first.calcLocalizedBody(MatrixLocals(L10n.of(context))))}',
+                                '${L10n.of(context).countReplies(threadChildren.length)} | ${L10n.of(context).senderMessage(threadChildren.first.senderId == event.room.client.userID ? L10n.of(context).you : threadChildren.first.senderFromMemoryOrFallback.getContactDisplayname(Matrix.of(context).contactsManager), threadChildren.first.calcLocalizedBody(MatrixLocals(L10n.of(context))))}',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),

@@ -17,7 +17,6 @@ class NewContactBottomSheet extends StatefulWidget {
 }
 
 class _NewContactBottomSheetState extends State<NewContactBottomSheet> {
-
   final _nameController = TextEditingController();
   final _phoneController = TextEditingController();
   late final _matrixIDController = TextEditingController(text: widget.matrixID);
@@ -43,15 +42,16 @@ class _NewContactBottomSheetState extends State<NewContactBottomSheet> {
 
   Future<void> _initAddressBooks() async {
     final sharedPrefs = await SharedPreferences.getInstance();
-    final enabledAddressBooks = sharedPrefs.getStringList(_enabledAddressBooksKey) ?? [];
+    final enabledAddressBooks =
+        sharedPrefs.getStringList(_enabledAddressBooksKey) ?? [];
     if (!mounted) return;
     setState(() {
-      _enabledAddressBooks = contactsManager.addressBooks 
-        .where((book) => enabledAddressBooks.contains(book.uid))
-        .toList();
-      _selectedAddressBook = _enabledAddressBooks.isNotEmpty 
-        ? _enabledAddressBooks[0] 
-        : null;
+      _enabledAddressBooks = contactsManager.addressBooks
+          .where((book) => enabledAddressBooks.contains(book.uid))
+          .toList();
+      _selectedAddressBook = _enabledAddressBooks.isNotEmpty
+          ? _enabledAddressBooks[0]
+          : null;
     });
   }
 
@@ -96,7 +96,7 @@ class _NewContactBottomSheetState extends State<NewContactBottomSheet> {
       addressBook: _selectedAddressBook!,
       name: _nameController.text,
       phoneNumber: _phoneController.text,
-      matrixID: widget.matrixID
+      matrixID: widget.matrixID,
     );
 
     if (!mounted) return;
@@ -105,17 +105,15 @@ class _NewContactBottomSheetState extends State<NewContactBottomSheet> {
 
     final theme = Theme.of(context);
     final message = success
-      ? L10n.of(context).contactCreated
-      : L10n.of(context).failedToCreateContact;
+        ? L10n.of(context).contactCreated
+        : L10n.of(context).failedToCreateContact;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         backgroundColor: success ? null : theme.colorScheme.error,
         content: Text(
           message,
-          style: TextStyle(
-            color: success ? null : theme.colorScheme.onError,
-          ),
-        )
+          style: TextStyle(color: success ? null : theme.colorScheme.onError),
+        ),
       ),
     );
   }
@@ -170,28 +168,31 @@ class _NewContactBottomSheetState extends State<NewContactBottomSheet> {
               ),
             ),
             DropdownMenu<AddressBook>(
-              initialSelection: _enabledAddressBooks.isNotEmpty ? _enabledAddressBooks[0] : null,
+              initialSelection: _enabledAddressBooks.isNotEmpty
+                  ? _enabledAddressBooks[0]
+                  : null,
               width: double.infinity,
               label: Text(L10n.of(context).addressBook),
               expandedInsets: EdgeInsets.zero,
-              inputDecorationTheme: Theme.of(context).inputDecorationTheme.copyWith(
-                errorStyle: const TextStyle(color: Colors.orange),
-              ),
+              inputDecorationTheme: Theme.of(context).inputDecorationTheme
+                  .copyWith(errorStyle: const TextStyle(color: Colors.orange)),
               errorText: _addressBookError,
               leadingIcon: const Icon(Icons.contacts),
-              dropdownMenuEntries: _enabledAddressBooks.map((book) => DropdownMenuEntry(
-                value: book,
-                label: book.displayName,
-              )).toList(),
+              dropdownMenuEntries: _enabledAddressBooks
+                  .map(
+                    (book) =>
+                        DropdownMenuEntry(value: book, label: book.displayName),
+                  )
+                  .toList(),
               onSelected: (book) => _selectedAddressBook = book,
             ),
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
                 onPressed: _isLoading ? null : _createContact,
-                child: _isLoading 
-                  ? LinearProgressIndicator() 
-                  : Text(L10n.of(context).createNewContact)
+                child: _isLoading
+                    ? LinearProgressIndicator()
+                    : Text(L10n.of(context).createNewContact),
               ),
             ),
           ],

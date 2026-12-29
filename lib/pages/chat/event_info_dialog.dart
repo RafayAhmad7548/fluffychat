@@ -8,8 +8,10 @@ import 'dart:convert';
 import 'package:fluffychat/config/app_config.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/utils/adaptive_bottom_sheet.dart';
+import 'package:fluffychat/utils/contact_extensions.dart';
 import 'package:fluffychat/utils/date_time_extension.dart';
 import 'package:fluffychat/widgets/avatar.dart';
+import 'package:fluffychat/widgets/matrix.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart';
 
@@ -49,13 +51,15 @@ class EventInfoDialog extends StatelessWidget {
           ListTile(
             leading: Avatar(
               mxContent: event.senderFromMemoryOrFallback.avatarUrl,
-              name: event.senderFromMemoryOrFallback.calcDisplayname(),
+              name: event.senderFromMemoryOrFallback.getContactDisplayname(
+                Matrix.of(context).contactsManager,
+              ),
               client: event.room.client,
               presenceUserId: event.senderId,
             ),
             title: Text(L10n.of(context).sender),
             subtitle: Text(
-              '${event.senderFromMemoryOrFallback.calcDisplayname()} [${event.senderId}]',
+              '${event.senderFromMemoryOrFallback.getContactDisplayname(Matrix.of(context).contactsManager)} [${event.senderId}]',
             ),
           ),
           ListTile(

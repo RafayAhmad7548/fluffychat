@@ -8,9 +8,11 @@ import 'dart:async';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/pages/chat/chat.dart';
 import 'package:fluffychat/pages/chat/chat_app_bar_list_tile.dart';
+import 'package:fluffychat/utils/contact_extensions.dart';
 import 'package:fluffychat/utils/matrix_sdk_extensions/matrix_locals.dart';
 import 'package:fluffychat/widgets/adaptive_dialogs/show_modal_action_popup.dart';
 import 'package:fluffychat/widgets/future_loading_dialog.dart';
+import 'package:fluffychat/widgets/matrix.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart';
 
@@ -48,7 +50,10 @@ class PinnedEvents extends StatelessWidget {
                     label: l10n.senderMessage(
                       event.senderId == event.room.client.userID
                           ? l10n.you
-                          : event.senderFromMemoryOrFallback.calcDisplayname(),
+                          : event.senderFromMemoryOrFallback
+                                .getContactDisplayname(
+                                  Matrix.of(context).contactsManager,
+                                ),
                       event
                           .calcLocalizedBody(
                             MatrixLocals(l10n),
@@ -87,7 +92,9 @@ class PinnedEvents extends StatelessWidget {
               : L10n.of(context).senderMessage(
                   event.senderId == event.room.client.userID
                       ? L10n.of(context).you
-                      : event.senderFromMemoryOrFallback.calcDisplayname(),
+                      : event.senderFromMemoryOrFallback.getContactDisplayname(
+                          Matrix.of(context).contactsManager,
+                        ),
                   event
                       .calcLocalizedBody(
                         MatrixLocals(L10n.of(context)),

@@ -63,11 +63,9 @@ class ChatListItem extends StatelessWidget {
       MatrixLocals(L10n.of(context)),
     );
     final filter = this.filter;
-    if (
-      filter != null && 
-      !displayname.toLowerCase().contains(filter) && 
-      !originalDisplayname.toLowerCase().contains(filter)
-    ) {
+    if (filter != null &&
+        !displayname.toLowerCase().contains(filter) &&
+        !originalDisplayname.toLowerCase().contains(filter)) {
       return const SizedBox.shrink();
     }
 
@@ -346,9 +344,17 @@ class ChatListItem extends StatelessWidget {
                                 body = L10n.of(context).senderMessage(
                                   lastEvent.senderId == room.client.userID
                                       ? L10n.of(context).you
-                                      : snapshot.data?.calcDisplayname() ??
+                                      : snapshot.data?.getContactDisplayname(
+                                              Matrix.of(
+                                                context,
+                                              ).contactsManager,
+                                            ) ??
                                             lastEvent.senderFromMemoryOrFallback
-                                                .calcDisplayname(),
+                                                .getContactDisplayname(
+                                                  Matrix.of(
+                                                    context,
+                                                  ).contactsManager,
+                                                ),
                                   body,
                                 );
                               }

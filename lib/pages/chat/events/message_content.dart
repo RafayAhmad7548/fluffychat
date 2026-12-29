@@ -10,6 +10,8 @@ import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/pages/chat/events/poll.dart';
 import 'package:fluffychat/pages/chat/events/video_player.dart';
 import 'package:fluffychat/pages/image_viewer/image_viewer.dart';
+import 'package:fluffychat/utils/contact_extensions.dart';
+import 'package:fluffychat/widgets/matrix.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart';
 
@@ -213,8 +215,12 @@ class MessageContent extends StatelessWidget {
           builder: (context, snapshot) {
             return _ButtonContent(
               label: L10n.of(context).startedACall(
-                snapshot.data?.calcDisplayname() ??
-                    event.senderFromMemoryOrFallback.calcDisplayname(),
+                snapshot.data?.getContactDisplayname(
+                      Matrix.of(context).contactsManager,
+                    ) ??
+                    event.senderFromMemoryOrFallback.getContactDisplayname(
+                      Matrix.of(context).contactsManager,
+                    ),
               ),
               icon: '📞',
               textColor: buttonTextColor,
@@ -229,8 +235,12 @@ class MessageContent extends StatelessWidget {
           builder: (context, snapshot) {
             return _ButtonContent(
               label: L10n.of(context).userSentUnknownEvent(
-                snapshot.data?.calcDisplayname() ??
-                    event.senderFromMemoryOrFallback.calcDisplayname(),
+                snapshot.data?.getContactDisplayname(
+                      Matrix.of(context).contactsManager,
+                    ) ??
+                    event.senderFromMemoryOrFallback.getContactDisplayname(
+                      Matrix.of(context).contactsManager,
+                    ),
                 event.type,
               ),
               icon: 'ℹ️',
@@ -265,7 +275,9 @@ class RedactionWidget extends StatelessWidget {
       builder: (context, snapshot) {
         final reason = event.redactedBecause?.content.tryGet<String>('reason');
         final redactedBy =
-            snapshot.data?.calcDisplayname() ??
+            snapshot.data?.getContactDisplayname(
+              Matrix.of(context).contactsManager,
+            ) ??
             event.redactedBecause?.senderId.localpart ??
             L10n.of(context).user;
         return _ButtonContent(

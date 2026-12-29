@@ -5,7 +5,9 @@
 
 import 'package:fluffychat/config/app_config.dart';
 import 'package:fluffychat/config/themes.dart';
+import 'package:fluffychat/utils/contact_extensions.dart';
 import 'package:fluffychat/widgets/avatar.dart';
+import 'package:fluffychat/widgets/matrix.dart';
 import 'package:livekit_client/livekit_client.dart' as lk;
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart';
@@ -68,7 +70,9 @@ class CallTile extends StatelessWidget {
                       child: Avatar(
                         size: 64,
                         mxContent: user.avatarUrl,
-                        name: user.calcDisplayname(),
+                        name: user.getContactDisplayname(
+                          Matrix.of(context).contactsManager,
+                        ),
                       ),
                     ),
               Positioned.fill(
@@ -120,7 +124,9 @@ class CallTile extends StatelessWidget {
                         if (this.video?.isScreenShare == true)
                           Icon(Icons.screen_share_outlined, size: 12),
                         Text(
-                          user.calcDisplayname(),
+                          user.getContactDisplayname(
+                            Matrix.of(context).contactsManager,
+                          ),
                           maxLines: 1,
                           style: TextStyle(fontSize: 12),
                         ),

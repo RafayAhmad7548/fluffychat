@@ -38,7 +38,9 @@ class ContactsSettingsController extends State<ContactsSettings> {
       _sharedPrefs = await SharedPreferences.getInstance();
       if (!cardDAVLoggedIn) return;
 
-      final enabledAddressBooksList = _sharedPrefs.getStringList(_enabledAddressBooksKey);
+      final enabledAddressBooksList = _sharedPrefs.getStringList(
+        _enabledAddressBooksKey,
+      );
       if (enabledAddressBooksList != null) {
         enabledAddressBooks = enabledAddressBooksList.toSet();
       }
@@ -54,7 +56,7 @@ class ContactsSettingsController extends State<ContactsSettings> {
       context: context,
       builder: (context) {
         return LoginCardDAVDialog(this);
-      }
+      },
     );
   }
 
@@ -70,8 +72,7 @@ class ContactsSettingsController extends State<ContactsSettings> {
         password: password,
       );
       await _initAsync();
-    }
-    catch (e) {
+    } catch (e) {
       return e.toString();
     }
 
@@ -82,12 +83,14 @@ class ContactsSettingsController extends State<ContactsSettings> {
     setState(() {
       if (enabled) {
         enabledAddressBooks.add(bookUid);
-      }
-      else {
+      } else {
         enabledAddressBooks.remove(bookUid);
       }
     });
-    _sharedPrefs.setStringList(_enabledAddressBooksKey, enabledAddressBooks.toList());
+    _sharedPrefs.setStringList(
+      _enabledAddressBooksKey,
+      enabledAddressBooks.toList(),
+    );
     contactsManager.loadContacts(enabledAddressBooks);
   }
 

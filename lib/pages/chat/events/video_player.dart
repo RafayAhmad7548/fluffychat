@@ -68,11 +68,8 @@ class EventVideoPlayer extends StatelessWidget {
           child: InkWell(
             onTap: () => showDialog(
               context: context,
-              builder: (_) => ImageViewer(
-                event,
-                timeline: timeline,
-                outerContext: context,
-              ),
+              builder: (_) =>
+                  ImageViewer(event, timeline: timeline, outerContext: context),
             ),
             borderRadius: BorderRadius.circular(AppConfig.borderRadius),
             child: SizedBox(
@@ -108,7 +105,7 @@ class EventVideoPlayer extends StatelessWidget {
                       ),
                     Center(
                       child: CircleAvatar(
-                        child: const Icon(Icons.play_arrow_outlined)
+                        child: const Icon(Icons.play_arrow_outlined),
                       ),
                     ),
                     if (duration != null)

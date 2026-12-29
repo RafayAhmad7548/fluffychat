@@ -249,14 +249,15 @@ class UserDialog extends StatelessWidget {
                   ),
                 ],
               ),
-              if (client.userID != profile.userId && 
+              if (client.userID != profile.userId &&
                   !contactsManager.isContactSaved(profile.userId))
                 AdaptiveDialogInkWell(
                   onTap: () {
                     context.pop();
                     showAdaptiveBottomSheet(
                       context: context,
-                      builder: (context) => SaveConntactBottomSheet(matrixID: profile.userId),
+                      builder: (context) =>
+                          SaveConntactBottomSheet(matrixID: profile.userId),
                     );
                   },
                   child: Text(

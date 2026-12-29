@@ -230,6 +230,7 @@ Future<void> _tryPushHelper(
 
   final id = '${client.clientName}_${notification.roomId}'.hashCode;
 
+  // TODO: replae with getContactDisplayname
   final senderName = event.senderFromMemoryOrFallback.calcDisplayname();
   // Show notification
 

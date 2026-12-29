@@ -7,6 +7,7 @@ import 'dart:async';
 
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/pages/invitation_selection/invitation_selection_view.dart';
+import 'package:fluffychat/utils/contact_extensions.dart';
 import 'package:fluffychat/widgets/future_loading_dialog.dart';
 import 'package:fluffychat/widgets/matrix.dart';
 import 'package:material_ui/material_ui.dart';
@@ -35,6 +36,7 @@ class InvitationSelectionController extends State<InvitationSelection> {
   Future<List<User>> getContacts(BuildContext context) async {
     final client = Matrix.of(context).client;
     final room = client.getRoomById(roomId!)!;
+    final contactsManager = Matrix.of(context).contactsManager;
 
     final participants = (room.summary.mJoinedMemberCount ?? 0) > 100
         ? room.getParticipants()
@@ -47,9 +49,10 @@ class InvitationSelectionController extends State<InvitationSelection> {
         .map((r) => r.unsafeGetUserFromMemoryOrFallback(r.directChatMatrixID!))
         .toList();
     contacts.sort(
-      (a, b) => a.calcDisplayname().toLowerCase().compareTo(
-        b.calcDisplayname().toLowerCase(),
-      ),
+      (a, b) => a
+          .getContactDisplayname(contactsManager)
+          .toLowerCase()
+          .compareTo(b.getContactDisplayname(contactsManager).toLowerCase()),
     );
     return contacts;
   }

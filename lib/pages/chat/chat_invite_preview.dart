@@ -24,7 +24,7 @@ class ChatInvitePreview extends StatelessWidget {
     );
     final sender = room
         .unsafeGetUserFromMemoryOrFallback(inviteState.senderId)
-        .calcDisplayname();
+        .getContactDisplayname(Matrix.of(context).contactsManager);
     final nameOrAlias = room.name.isNotEmpty
         ? room.name
         : room.canonicalAlias.isNotEmpty
