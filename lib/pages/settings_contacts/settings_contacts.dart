@@ -22,9 +22,9 @@ class ContactsSettingsController extends State<ContactsSettings> {
   Set<String> enabledAddressBooks = {};
   final String _enabledAddressBooksKey = 'carddav_enabled_address_books';
 
-  late final List<AddressBook> addressBooks;
-
   ContactsManager get contactsManager => Matrix.of(context).contactsManager;
+  List<AddressBook> get addressBooks => contactsManager.addressBooks;
+
   bool get cardDAVLoggedIn => contactsManager.cardDAVLoggedIn;
 
   @override
@@ -36,9 +36,7 @@ class ContactsSettingsController extends State<ContactsSettings> {
   Future<void> _initAsync() async {
     try {
       _sharedPrefs = await SharedPreferences.getInstance();
-
       if (!cardDAVLoggedIn) return;
-      addressBooks = await contactsManager.getAddressBooks();
 
       final enabledAddressBooksList = _sharedPrefs.getStringList(_enabledAddressBooksKey);
       if (enabledAddressBooksList != null) {
@@ -90,7 +88,7 @@ class ContactsSettingsController extends State<ContactsSettings> {
       }
     });
     _sharedPrefs.setStringList(_enabledAddressBooksKey, enabledAddressBooks.toList());
-    contactsManager.loadContacts(addressBooks, enabledAddressBooks);
+    contactsManager.loadContacts(enabledAddressBooks);
   }
 
   @override

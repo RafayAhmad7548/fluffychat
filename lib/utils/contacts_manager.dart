@@ -21,6 +21,9 @@ class ContactsManager {
   final List<Contact> _contactList = [];
   List<Contact> get contactList => UnmodifiableListView(_contactList);
 
+  final List<AddressBook> _addressBooks = [];
+  List<AddressBook> get addressBooks => UnmodifiableListView(_addressBooks);
+
   bool get cardDAVLoggedIn => _cardDavClient != null;
 
   Future<void> init() async {
@@ -40,8 +43,8 @@ class ContactsManager {
       );
 
       final enabledAddressBooks = _sharedPrefs.getStringList(_enabledAddressBooksKey) ?? [];
-      final addressBooks = await getAddressBooks();
-      loadContacts(addressBooks, enabledAddressBooks.toSet());
+      await loadAddressBooks();
+      await loadContacts(enabledAddressBooks.toSet());
     }
     catch (e) {
       Logs().w('[ContactsManager] intiliazation failed', e);
@@ -64,17 +67,27 @@ class ContactsManager {
     await _secureStorage.write(key: _passwordKey, value: password);
   }
 
-  Future<List<AddressBook>> getAddressBooks() async =>
-    await _cardDavClient?.getAddressBooks() ?? [];
-
-  Future<void> loadContacts(List<AddressBook> addressBooks, Set<String> enabledAddressBooks) async {
+  Future<void> loadAddressBooks() async {
     try {
-      _contactList.clear();
+      final books = await _cardDavClient?.getAddressBooks() ?? [];
+      _addressBooks.clear();
+      _addressBooks.addAll(books);
+    }
+    catch (e) {
+      Logs().w('[ContactsManager] loadAddressBooks failed', e);
+    }
+  }
+
+  Future<void> loadContacts(Set<String> enabledAddressBooks) async {
+    try {
+      final contacts = <Contact>[];
       for (final book in addressBooks) {
         if (!enabledAddressBooks.contains(book.uid)) continue;
-        final contacts = await _cardDavClient?.getContacts(book) ?? [];
-        _contactList.addAll(contacts);
+        final bookContacts = await _cardDavClient?.getContacts(book) ?? [];
+        contacts.addAll(bookContacts);
       }
+      _contactList.clear();
+      _contactList.addAll(contacts);
     }
     catch (e) {
       Logs().w('[ContactsManager] loadContacts failed', e);
