@@ -5,6 +5,7 @@
 
 import 'dart:async';
 
+import 'package:fluffychat/utils/contact_extensions.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart';
 
@@ -27,6 +28,8 @@ class ChatMembersController extends State<ChatMembersPage> {
   Membership membershipFilter = Membership.join;
 
   final TextEditingController filterController = TextEditingController();
+
+  late final contactsManager = Matrix.of(context).contactsManager;
 
   void setMembershipFilter(Membership membership) {
     membershipFilter = membership;
@@ -52,7 +55,7 @@ class ChatMembersController extends State<ChatMembersPage> {
           members
               ?.where(
                 (user) =>
-                    user.displayName?.toLowerCase().contains(filter) ??
+                    user.getContactDisplayname(contactsManager).toLowerCase().contains(filter) ||
                     user.id.toLowerCase().contains(filter),
               )
               .toList()

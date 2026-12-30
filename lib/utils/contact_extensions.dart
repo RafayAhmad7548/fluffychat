@@ -25,3 +25,12 @@ extension UserContactExtension on User {
         calcDisplayname(i18n: i18n);
   }
 }
+
+extension ProfileContactExtension on Profile {
+  String getContactDisplayname(ContactsManager contactsManager) {
+    return contactsManager.getContactDisplayname(userId) ??
+        displayName ??
+        userId.localpart ??
+        userId;
+  }
+}

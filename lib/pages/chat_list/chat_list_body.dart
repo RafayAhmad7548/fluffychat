@@ -11,6 +11,7 @@ import 'package:fluffychat/pages/chat_list/chat_list_item.dart';
 import 'package:fluffychat/pages/chat_list/dummy_chat_list_item.dart';
 import 'package:fluffychat/pages/chat_list/search_title.dart';
 import 'package:fluffychat/pages/chat_list/space_view.dart';
+import 'package:fluffychat/utils/contact_extensions.dart';
 import 'package:fluffychat/utils/stream_extension.dart';
 import 'package:fluffychat/widgets/adaptive_dialogs/public_room_dialog.dart';
 import 'package:fluffychat/widgets/avatar.dart';
@@ -112,13 +113,10 @@ class ChatListViewBody extends StatelessWidget {
                             scrollDirection: Axis.horizontal,
                             itemCount: userSearchResult.results.length,
                             itemBuilder: (context, i) => _SearchItem(
-                              title:
-                                  userSearchResult.results[i].displayName ??
-                                  userSearchResult
-                                      .results[i]
-                                      .userId
-                                      .localpart ??
-                                  L10n.of(context).unknownDevice,
+                              title: userSearchResult.results[i]
+                                  .getContactDisplayname(
+                                    Matrix.of(context).contactsManager,
+                                  ),
                               avatar: userSearchResult.results[i].avatarUrl,
                               onPressed: () => UserDialog.show(
                                 context: context,

@@ -8,6 +8,8 @@ import 'package:fluffychat/config/app_config.dart';
 import 'package:fluffychat/config/setting_keys.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/pages/chat/trust_user_key_dialog.dart';
+import 'package:fluffychat/utils/contact_extensions.dart';
+import 'package:fluffychat/utils/contacts_manager.dart';
 import 'package:fluffychat/utils/markdown_context_builder.dart';
 import 'package:fluffychat/utils/platform_infos.dart';
 import 'package:fluffychat/widgets/mxc_image.dart';
@@ -55,7 +57,10 @@ class InputBar extends StatelessWidget {
     super.key,
   });
 
-  List<Map<String, String?>> getSuggestions(TextEditingValue text) {
+  List<Map<String, String?>> getSuggestions(
+    TextEditingValue text,
+    ContactsManager contactsManager,
+  ) {
     if (text.selection.baseOffset != text.selection.extentOffset ||
         text.selection.baseOffset < 0) {
       return []; // no entries if there is selected text
@@ -161,17 +166,16 @@ class InputBar extends StatelessWidget {
     if (userMatch != null) {
       final userSearch = userMatch[1]!.toLowerCase();
       for (final user in room.getParticipants()) {
-        if ((user.displayName != null &&
-                (user.displayName!.toLowerCase().contains(userSearch) ||
-                    slugify(
-                      user.displayName!.toLowerCase(),
-                    ).contains(userSearch))) ||
+        final displayName = user.getContactDisplayname(contactsManager);
+        final normalizedName = displayName.toLowerCase();
+        if (normalizedName.contains(userSearch) ||
+            slugify(normalizedName).contains(userSearch) ||
             user.id.localpart!.toLowerCase().contains(userSearch)) {
           ret.add({
             'type': 'user',
             'mxid': user.id,
             'mention': user.mention,
-            'displayname': user.displayName,
+            'displayname': displayName,
             'avatar_url': user.avatarUrl?.toString(),
           });
         }
@@ -396,7 +400,8 @@ class InputBar extends StatelessWidget {
       key: Key('chat_input_field'),
       focusNode: focusNode,
       textEditingController: controller,
-      optionsBuilder: getSuggestions,
+      optionsBuilder: (textEditingValue) =>
+          getSuggestions(textEditingValue, Matrix.of(context).contactsManager),
       fieldViewBuilder: (context, controller, focusNode, _) => MediaQuery(
         data: MediaQuery.of(context).copyWith(
           textScaler: TextScaler.linear(AppSettings.fontSizeFactor.value),

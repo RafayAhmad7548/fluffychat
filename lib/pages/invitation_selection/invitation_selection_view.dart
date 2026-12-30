@@ -176,16 +176,17 @@ class _InviteContactListTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = L10n.of(context);
+    final contactsManager = Matrix.of(context).contactsManager;
 
     return ListTile(
       leading: Avatar(
         mxContent: profile.avatarUrl,
-        name: profile.displayName,
+        name: profile.getContactDisplayname(contactsManager),
         presenceUserId: profile.userId,
         onTap: () => UserDialog.show(context: context, profile: profile),
       ),
       title: Text(
-        profile.displayName ?? profile.userId.localpart ?? l10n.user,
+        profile.getContactDisplayname(contactsManager),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),
