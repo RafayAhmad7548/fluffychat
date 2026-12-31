@@ -30,6 +30,7 @@ class StateMessage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final contactsManager = Matrix.of(context).contactsManager;
     return AnimatedSize(
       duration: FluffyThemes.animationDuration,
       curve: FluffyThemes.animationCurve,
@@ -64,15 +65,20 @@ class StateMessage extends StatelessWidget {
                               WidgetSpan(
                                 child: Padding(
                                   padding: const EdgeInsets.only(right: 4.0),
-                                  child: Avatar(
-                                    name: event.senderFromMemoryOrFallback
-                                        .getContactDisplayname(
-                                          Matrix.of(context).contactsManager,
-                                        ),
-                                    size: 14,
-                                    mxContent: event
-                                        .senderFromMemoryOrFallback
-                                        .avatarUrl,
+                                  child: ListenableBuilder(
+                                    listenable: contactsManager,
+                                    builder: (context, child) {
+                                      return Avatar(
+                                        name: event.senderFromMemoryOrFallback
+                                            .getContactDisplayname(
+                                              contactsManager,
+                                            ),
+                                        size: 14,
+                                        mxContent: event
+                                            .senderFromMemoryOrFallback
+                                            .avatarUrl,
+                                      );
+                                    },
                                   ),
                                 ),
                               ),

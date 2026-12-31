@@ -33,6 +33,7 @@ class TypingIndicators extends StatelessWidget {
       builder: (context, _) {
         final typingUsers = controller.room.typingUsers
           ..removeWhere((u) => u.stateKey == Matrix.of(context).client.userID);
+        final contactsManager = Matrix.of(context).contactsManager;
 
         return Container(
           width: double.infinity,
@@ -59,32 +60,37 @@ class TypingIndicators extends StatelessWidget {
                   alignment: Alignment.center,
                   height: avatarSize,
                   width: Avatar.defaultSize,
-                  child: Stack(
-                    children: [
-                      if (typingUsers.isNotEmpty)
-                        Avatar(
-                          size: avatarSize,
-                          mxContent: typingUsers.first.avatarUrl,
-                          name: typingUsers.first.getContactDisplayname(
-                            Matrix.of(context).contactsManager,
-                          ),
-                        ),
-                      if (typingUsers.length == 2)
-                        Padding(
-                          padding: const EdgeInsets.only(left: 16),
-                          child: Avatar(
-                            size: avatarSize,
-                            mxContent: typingUsers.length == 2
-                                ? typingUsers.last.avatarUrl
-                                : null,
-                            name: typingUsers.length == 2
-                                ? typingUsers.last.getContactDisplayname(
-                                    Matrix.of(context).contactsManager,
-                                  )
-                                : '+${typingUsers.length - 1}',
-                          ),
-                        ),
-                    ],
+                  child: ListenableBuilder(
+                    listenable: contactsManager,
+                    builder: (context, child) {
+                      return Stack(
+                        children: [
+                          if (typingUsers.isNotEmpty)
+                            Avatar(
+                              size: avatarSize,
+                              mxContent: typingUsers.first.avatarUrl,
+                              name: typingUsers.first.getContactDisplayname(
+                                contactsManager,
+                              ),
+                            ),
+                          if (typingUsers.length == 2)
+                            Padding(
+                              padding: const EdgeInsets.only(left: 16),
+                              child: Avatar(
+                                size: avatarSize,
+                                mxContent: typingUsers.length == 2
+                                    ? typingUsers.last.avatarUrl
+                                    : null,
+                                name: typingUsers.length == 2
+                                    ? typingUsers.last.getContactDisplayname(
+                                        contactsManager,
+                                      )
+                                    : '+${typingUsers.length - 1}',
+                              ),
+                            ),
+                        ],
+                      );
+                    },
                   ),
                 ),
                 const SizedBox(width: 8),

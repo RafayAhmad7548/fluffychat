@@ -55,7 +55,10 @@ class ChatMembersController extends State<ChatMembersPage> {
           members
               ?.where(
                 (user) =>
-                    user.getContactDisplayname(contactsManager).toLowerCase().contains(filter) ||
+                    user
+                        .getContactDisplayname(contactsManager)
+                        .toLowerCase()
+                        .contains(filter) ||
                     user.id.toLowerCase().contains(filter),
               )
               .toList()
@@ -109,12 +112,14 @@ class ChatMembersController extends State<ChatMembersPage> {
               false,
         )
         .listen(refreshMembers);
+    contactsManager.addListener(setFilter);
   }
 
   @override
   void dispose() {
     _updateSub?.cancel();
     filterController.dispose();
+    contactsManager.removeListener(setFilter);
     super.dispose();
   }
 

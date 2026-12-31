@@ -35,6 +35,7 @@ class InvitationSelectionView extends StatelessWidget {
 
     final groupName = room.name.isEmpty ? L10n.of(context).group : room.name;
     final theme = Theme.of(context);
+    final contactsManager = Matrix.of(context).contactsManager;
     return Scaffold(
       appBar: AppBar(
         leading: const Center(child: BackButton()),
@@ -89,28 +90,33 @@ class InvitationSelectionView extends StatelessWidget {
                     user.id: user.membership,
                 };
                 return controller.foundProfiles.isNotEmpty
-                    ? ListView.builder(
-                        physics: const NeverScrollableScrollPhysics(),
-                        shrinkWrap: true,
-                        itemCount: controller.foundProfiles.length,
-                        itemBuilder: (BuildContext context, int i) =>
-                            _InviteContactListTile(
-                              profile: controller.foundProfiles[i],
-                              membership:
-                                  participants[controller
-                                      .foundProfiles[i]
-                                      .userId],
-                              onTap: () => controller.inviteAction(
-                                context,
-                                controller.foundProfiles[i].userId,
-                                controller.foundProfiles[i].displayName ??
-                                    controller
-                                        .foundProfiles[i]
-                                        .userId
-                                        .localpart ??
-                                    L10n.of(context).user,
-                              ),
-                            ),
+                    ? ListenableBuilder(
+                        listenable: contactsManager,
+                        builder: (context, child) {
+                          return ListView.builder(
+                            physics: const NeverScrollableScrollPhysics(),
+                            shrinkWrap: true,
+                            itemCount: controller.foundProfiles.length,
+                            itemBuilder: (BuildContext context, int i) =>
+                                _InviteContactListTile(
+                                  profile: controller.foundProfiles[i],
+                                  membership:
+                                      participants[controller
+                                          .foundProfiles[i]
+                                          .userId],
+                                  onTap: () => controller.inviteAction(
+                                    context,
+                                    controller.foundProfiles[i].userId,
+                                    controller.foundProfiles[i].displayName ??
+                                        controller
+                                            .foundProfiles[i]
+                                            .userId
+                                            .localpart ??
+                                        L10n.of(context).user,
+                                  ),
+                                ),
+                          );
+                        },
                       )
                     : FutureBuilder<List<User>>(
                         future: controller.getContacts(context),
@@ -122,31 +128,38 @@ class InvitationSelectionView extends StatelessWidget {
                               ),
                             );
                           }
-                          final contacts = snapshot.data!;
-                          return ListView.builder(
-                            physics: const NeverScrollableScrollPhysics(),
-                            shrinkWrap: true,
-                            itemCount: contacts.length,
-                            itemBuilder: (BuildContext context, int i) =>
-                                _InviteContactListTile(
-                                  user: contacts[i],
-                                  profile: Profile(
-                                    avatarUrl: contacts[i].avatarUrl,
-                                    displayName: contacts[i]
-                                        .getContactDisplayname(
-                                          Matrix.of(context).contactsManager,
-                                        ),
-                                    userId: contacts[i].id,
-                                  ),
-                                  membership: participants[contacts[i].id],
-                                  onTap: () => controller.inviteAction(
-                                    context,
-                                    contacts[i].id,
-                                    contacts[i].displayName ??
-                                        contacts[i].id.localpart ??
-                                        L10n.of(context).user,
-                                  ),
-                                ),
+                          return ListenableBuilder(
+                            listenable: contactsManager,
+                            builder: (context, child) {
+                              final contacts = controller.sortContacts(
+                                snapshot.data!,
+                              );
+                              return ListView.builder(
+                                physics: const NeverScrollableScrollPhysics(),
+                                shrinkWrap: true,
+                                itemCount: contacts.length,
+                                itemBuilder: (BuildContext context, int i) =>
+                                    _InviteContactListTile(
+                                      user: contacts[i],
+                                      profile: Profile(
+                                        avatarUrl: contacts[i].avatarUrl,
+                                        displayName: contacts[i]
+                                            .getContactDisplayname(
+                                              contactsManager,
+                                            ),
+                                        userId: contacts[i].id,
+                                      ),
+                                      membership: participants[contacts[i].id],
+                                      onTap: () => controller.inviteAction(
+                                        context,
+                                        contacts[i].id,
+                                        contacts[i].displayName ??
+                                            contacts[i].id.localpart ??
+                                            L10n.of(context).user,
+                                      ),
+                                    ),
+                              );
+                            },
                           );
                         },
                       );

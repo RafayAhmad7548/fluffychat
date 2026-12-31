@@ -396,102 +396,111 @@ class InputBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Autocomplete<Map<String, String?>>(
-      key: Key('chat_input_field'),
-      focusNode: focusNode,
-      textEditingController: controller,
-      optionsBuilder: (textEditingValue) =>
-          getSuggestions(textEditingValue, Matrix.of(context).contactsManager),
-      fieldViewBuilder: (context, controller, focusNode, _) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(
-          textScaler: TextScaler.linear(AppSettings.fontSizeFactor.value),
-        ),
-        child: TextField(
-          controller: controller,
+    final contactsManager = Matrix.of(context).contactsManager;
+    return ListenableBuilder(
+      listenable: contactsManager,
+      builder: (context, child) {
+        return Autocomplete<Map<String, String?>>(
+          key: Key('chat_input_field'),
           focusNode: focusNode,
-          readOnly: readOnly,
-          onEditingComplete: () {
-            // To not lose focus on iOS:
-            // https://github.com/krille-chan/fluffychat/issues/2784
-          },
-          contextMenuBuilder: (c, e) => MarkdownContextBuilder(
-            editableTextState: e,
-            controller: controller,
-            onPasteImage: PlatformInfos.isIOS && onSubmitImage != null
-                ? () async {
-                    final scaffoldMessenger = ScaffoldMessenger.of(context);
-                    final l10n = L10n.of(context);
-                    final image = await Pasteboard.image;
-                    if (image == null) {
-                      scaffoldMessenger.showSnackBar(
-                        SnackBar(content: Text(l10n.noImageInClipboard)),
-                      );
-                      return;
-                    }
-                    onSubmitImage!(image);
-                  }
-                : null,
-          ),
-          contentInsertionConfiguration: ContentInsertionConfiguration(
-            onContentInserted: (KeyboardInsertedContent content) async {
-              final proceed = await showTrustUserInRoomDialog(context, room);
-              if (!proceed) return;
-              final data = content.data;
-              if (data == null) return;
+          textEditingController: controller,
+          optionsBuilder: (textEditingValue) =>
+              getSuggestions(textEditingValue, contactsManager),
+          fieldViewBuilder: (context, controller, focusNode, _) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(
+              textScaler: TextScaler.linear(AppSettings.fontSizeFactor.value),
+            ),
+            child: TextField(
+              controller: controller,
+              focusNode: focusNode,
+              readOnly: readOnly,
+              onEditingComplete: () {
+                // To not lose focus on iOS:
+                // https://github.com/krille-chan/fluffychat/issues/2784
+              },
+              contextMenuBuilder: (c, e) => MarkdownContextBuilder(
+                editableTextState: e,
+                controller: controller,
+                onPasteImage: PlatformInfos.isIOS && onSubmitImage != null
+                    ? () async {
+                        final scaffoldMessenger = ScaffoldMessenger.of(context);
+                        final l10n = L10n.of(context);
+                        final image = await Pasteboard.image;
+                        if (image == null) {
+                          scaffoldMessenger.showSnackBar(
+                            SnackBar(content: Text(l10n.noImageInClipboard)),
+                          );
+                          return;
+                        }
+                        onSubmitImage!(image);
+                      }
+                    : null,
+              ),
+              contentInsertionConfiguration: ContentInsertionConfiguration(
+                onContentInserted: (KeyboardInsertedContent content) async {
+                  final proceed = await showTrustUserInRoomDialog(
+                    context,
+                    room,
+                  );
+                  if (!proceed) return;
+                  final data = content.data;
+                  if (data == null) return;
 
-              final file = MatrixFile(
-                mimeType: content.mimeType,
-                bytes: data,
-                name: content.uri.split('/').last,
-              );
-              room.sendFileEvent(file, shrinkImageMaxDimension: 1600);
-            },
-          ),
-          minLines: minLines,
-          maxLines: maxLines,
-          keyboardType: keyboardType,
-          textInputAction: textInputAction,
-          autofocus: autofocus!,
-          inputFormatters: [
-            LengthLimitingTextInputFormatter((maxPDUSize / 3).floor()),
-          ],
-          onSubmitted: (text) {
-            // fix for library for now
-            // it sets the types for the callback incorrectly
-            onSubmitted!(text);
-          },
-          maxLength: AppSettings.textMessageMaxLength.value,
-          decoration: decoration,
-          onChanged: (text) {
-            // fix for the library for now
-            // it sets the types for the callback incorrectly
-            onChanged!(text);
-          },
-          textCapitalization: TextCapitalization.sentences,
-        ),
-      ),
-      optionsViewBuilder: (c, onSelected, s) {
-        final suggestions = s.toList();
-        return Material(
-          elevation: theme.appBarTheme.scrolledUnderElevation ?? 4,
-          shadowColor: theme.appBarTheme.shadowColor,
-          borderRadius: BorderRadius.circular(AppConfig.borderRadius),
-          clipBehavior: Clip.hardEdge,
-          child: ListView.builder(
-            padding: EdgeInsets.zero,
-            shrinkWrap: true,
-            itemCount: suggestions.length,
-            itemBuilder: (context, i) => buildSuggestion(
-              c,
-              suggestions[i],
-              onSelected,
-              Matrix.of(context).client,
+                  final file = MatrixFile(
+                    mimeType: content.mimeType,
+                    bytes: data,
+                    name: content.uri.split('/').last,
+                  );
+                  room.sendFileEvent(file, shrinkImageMaxDimension: 1600);
+                },
+              ),
+              minLines: minLines,
+              maxLines: maxLines,
+              keyboardType: keyboardType,
+              textInputAction: textInputAction,
+              autofocus: autofocus!,
+              inputFormatters: [
+                LengthLimitingTextInputFormatter((maxPDUSize / 3).floor()),
+              ],
+              onSubmitted: (text) {
+                // fix for library for now
+                // it sets the types for the callback incorrectly
+                onSubmitted!(text);
+              },
+              maxLength: AppSettings.textMessageMaxLength.value,
+              decoration: decoration,
+              onChanged: (text) {
+                // fix for the library for now
+                // it sets the types for the callback incorrectly
+                onChanged!(text);
+              },
+              textCapitalization: TextCapitalization.sentences,
             ),
           ),
+          optionsViewBuilder: (c, onSelected, s) {
+            final suggestions = s.toList();
+            return Material(
+              elevation: theme.appBarTheme.scrolledUnderElevation ?? 4,
+              shadowColor: theme.appBarTheme.shadowColor,
+              borderRadius: BorderRadius.circular(AppConfig.borderRadius),
+              clipBehavior: Clip.hardEdge,
+              child: ListView.builder(
+                padding: EdgeInsets.zero,
+                shrinkWrap: true,
+                itemCount: suggestions.length,
+                itemBuilder: (context, i) => buildSuggestion(
+                  c,
+                  suggestions[i],
+                  onSelected,
+                  Matrix.of(context).client,
+                ),
+              ),
+            );
+          },
+          displayStringForOption: insertSuggestion,
+          optionsViewOpenDirection: OptionsViewOpenDirection.up,
         );
       },
-      displayStringForOption: insertSuggestion,
-      optionsViewOpenDirection: OptionsViewOpenDirection.up,
     );
   }
 }

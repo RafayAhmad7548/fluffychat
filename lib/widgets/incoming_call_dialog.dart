@@ -72,24 +72,30 @@ class _IncomingCallDialogState extends State<IncomingCallDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final displayname = widget.event.room.getContactDisplayname(
-      Matrix.of(context).contactsManager,
-    );
+    final contactsManager = Matrix.of(context).contactsManager;
     final avatar = widget.event.room.avatar;
     final theme = Theme.of(context);
     return AlertDialog(
       title: Center(child: Text(L10n.of(context).incomingCall)),
-      content: Column(
-        mainAxisSize: .min,
-        spacing: 8,
-        children: [
-          PulsatingWidget(
-            spreadRadius: 10.0,
-            color: theme.colorScheme.primary,
-            child: Avatar(mxContent: avatar, name: displayname),
-          ),
-          Text(displayname, textAlign: .center),
-        ],
+      content: ListenableBuilder(
+        listenable: contactsManager,
+        builder: (context, child) {
+          final displayname = widget.event.room.getContactDisplayname(
+            contactsManager,
+          );
+          return Column(
+            mainAxisSize: .min,
+            spacing: 8,
+            children: [
+              PulsatingWidget(
+                spreadRadius: 10.0,
+                color: theme.colorScheme.primary,
+                child: Avatar(mxContent: avatar, name: displayname),
+              ),
+              Text(displayname, textAlign: .center),
+            ],
+          );
+        },
       ),
       actionsAlignment: .spaceEvenly,
       actions: [

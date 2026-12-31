@@ -1,6 +1,5 @@
 import 'package:caldav/caldav.dart';
 import 'package:fluffychat/l10n/l10n.dart';
-import 'package:fluffychat/utils/contacts_manager.dart';
 import 'package:fluffychat/widgets/matrix.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -27,7 +26,7 @@ class _NewContactBottomSheetState extends State<NewContactBottomSheet> {
 
   bool _isLoading = false;
 
-  ContactsManager get contactsManager => Matrix.of(context).contactsManager;
+  late final contactsManager = Matrix.of(context).contactsManager;
 
   List<AddressBook> _enabledAddressBooks = [];
   final String _enabledAddressBooksKey = 'carddav_enabled_address_books';
@@ -37,7 +36,17 @@ class _NewContactBottomSheetState extends State<NewContactBottomSheet> {
   @override
   void initState() {
     super.initState();
+    contactsManager.addListener(_initAddressBooks);
     _initAddressBooks();
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _phoneController.dispose();
+    _matrixIDController.dispose();
+    contactsManager.removeListener(_initAddressBooks);
+    super.dispose();
   }
 
   Future<void> _initAddressBooks() async {
@@ -49,9 +58,9 @@ class _NewContactBottomSheetState extends State<NewContactBottomSheet> {
       _enabledAddressBooks = contactsManager.addressBooks
           .where((book) => enabledAddressBooks.contains(book.uid))
           .toList();
-      _selectedAddressBook = _enabledAddressBooks.isNotEmpty
-          ? _enabledAddressBooks[0]
-          : null;
+      if (!_enabledAddressBooks.contains(_selectedAddressBook)) {
+        _selectedAddressBook = _enabledAddressBooks.firstOrNull;
+      }
     });
   }
 
@@ -168,9 +177,7 @@ class _NewContactBottomSheetState extends State<NewContactBottomSheet> {
               ),
             ),
             DropdownMenu<AddressBook>(
-              initialSelection: _enabledAddressBooks.isNotEmpty
-                  ? _enabledAddressBooks[0]
-                  : null,
+              initialSelection: _selectedAddressBook,
               width: double.infinity,
               label: Text(L10n.of(context).addressBook),
               expandedInsets: EdgeInsets.zero,

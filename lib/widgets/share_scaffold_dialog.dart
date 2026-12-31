@@ -139,55 +139,61 @@ class _ShareScaffoldDialogState extends State<ShareScaffoldDialog> {
             itemCount: rooms.length,
             itemBuilder: (context, i) {
               final room = rooms[i];
-              final displayname = room.getContactDisplayname(
-                Matrix.of(context).contactsManager,
-                MatrixLocals(L10n.of(context)),
-              );
-              final value = selectedRoomId == room.id;
-              final filterOut = !displayname.toLowerCase().contains(filter);
-              if (!value && filterOut) {
-                return const SizedBox.shrink();
-              }
-              return Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                child: Opacity(
-                  opacity: filterOut ? 0.5 : 1,
-                  child: FutureBuilder(
-                    future: room.loadHeroUsers(),
-                    builder: (context, _) => CheckboxListTile.adaptive(
-                      checkboxShape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(90),
-                      ),
-                      controlAffinity: ListTileControlAffinity.trailing,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(
-                          AppConfig.borderRadius,
+              final contactsManager = Matrix.of(context).contactsManager;
+              return ListenableBuilder(
+                listenable: contactsManager,
+                builder: (context, child) {
+                  final displayname = room.getContactDisplayname(
+                    contactsManager,
+                    MatrixLocals(L10n.of(context)),
+                  );
+                  final value = selectedRoomId == room.id;
+                  final filterOut = !displayname.toLowerCase().contains(filter);
+                  if (!value && filterOut) {
+                    return const SizedBox.shrink();
+                  }
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                    child: Opacity(
+                      opacity: filterOut ? 0.5 : 1,
+                      child: FutureBuilder(
+                        future: room.loadHeroUsers(),
+                        builder: (context, _) => CheckboxListTile.adaptive(
+                          checkboxShape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(90),
+                          ),
+                          controlAffinity: ListTileControlAffinity.trailing,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(
+                              AppConfig.borderRadius,
+                            ),
+                          ),
+                          secondary: Avatar(
+                            mxContent: room.avatar,
+                            name: displayname,
+                            size: Avatar.defaultSize * 0.75,
+                          ),
+                          title: Text(
+                            displayname,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          subtitle: Text(
+                            room.directChatMatrixID ??
+                                L10n.of(context).countParticipants(
+                                  (room.summary.mJoinedMemberCount ?? 0) +
+                                      (room.summary.mInvitedMemberCount ?? 0),
+                                ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          value: selectedRoomId == room.id,
+                          onChanged: (_) => _toggleRoom(room.id),
                         ),
                       ),
-                      secondary: Avatar(
-                        mxContent: room.avatar,
-                        name: displayname,
-                        size: Avatar.defaultSize * 0.75,
-                      ),
-                      title: Text(
-                        displayname,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      subtitle: Text(
-                        room.directChatMatrixID ??
-                            L10n.of(context).countParticipants(
-                              (room.summary.mJoinedMemberCount ?? 0) +
-                                  (room.summary.mInvitedMemberCount ?? 0),
-                            ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      value: selectedRoomId == room.id,
-                      onChanged: (_) => _toggleRoom(room.id),
                     ),
-                  ),
-                ),
+                  );
+                },
               );
             },
           ),

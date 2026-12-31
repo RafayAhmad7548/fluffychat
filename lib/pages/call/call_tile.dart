@@ -42,6 +42,7 @@ class CallTile extends StatelessWidget {
     final video = this.video?.track;
     final theme = Theme.of(context);
     final borderWidth = isSpeaking ? 5.0 : 1.0;
+    final contactsManager = Matrix.of(context).contactsManager;
 
     return SizedBox(
       width: width,
@@ -62,82 +63,85 @@ class CallTile extends StatelessWidget {
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(AppConfig.borderRadius),
-          child: Stack(
-            children: [
-              video != null && !video.muted
-                  ? lk.VideoTrackRenderer(video, fit: fit)
-                  : Center(
-                      child: Avatar(
-                        size: 64,
-                        mxContent: user.avatarUrl,
-                        name: user.getContactDisplayname(
-                          Matrix.of(context).contactsManager,
+          child: ListenableBuilder(
+            listenable: contactsManager,
+            builder: (context, child) {
+              return Stack(
+                children: [
+                  video != null && !video.muted
+                      ? lk.VideoTrackRenderer(video, fit: fit)
+                      : Center(
+                          child: Avatar(
+                            size: 64,
+                            mxContent: user.avatarUrl,
+                            name: user.getContactDisplayname(contactsManager),
+                          ),
+                        ),
+                  Positioned.fill(
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: onTap,
+                    ),
+                  ),
+                  if (handRaised)
+                    Positioned(
+                      top: 8,
+                      right: 8,
+                      child: Material(
+                        borderRadius: BorderRadius.circular(32),
+                        color: Theme.of(context).colorScheme.surface,
+                        child: Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: Icon(
+                            Icons.front_hand_outlined,
+                            color: Theme.of(context).colorScheme.onSurface,
+                          ),
                         ),
                       ),
                     ),
-              Positioned.fill(
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: onTap,
-                ),
-              ),
-              if (handRaised)
-                Positioned(
-                  top: 8,
-                  right: 8,
-                  child: Material(
-                    borderRadius: BorderRadius.circular(32),
-                    color: Theme.of(context).colorScheme.surface,
-                    child: Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: Icon(
-                        Icons.front_hand_outlined,
-                        color: Theme.of(context).colorScheme.onSurface,
+                  Positioned(
+                    bottom: 8,
+                    left: 8,
+                    child: Material(
+                      elevation: theme.appBarTheme.elevation ?? 4,
+                      shadowColor: theme.appBarTheme.shadowColor,
+                      borderRadius: BorderRadius.circular(7),
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.surfaceBright.withAlpha(230),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 4.0,
+                          vertical: 2.0,
+                        ),
+                        child: Row(
+                          mainAxisSize: .min,
+                          spacing: 4,
+                          children: [
+                            if (audio != null)
+                              Icon(
+                                audio?.muted == false
+                                    ? Icons.mic
+                                    : Icons.mic_off,
+                                size: 12,
+                              ),
+                            if (this.video?.isScreenShare == true)
+                              Icon(Icons.screen_share_outlined, size: 12),
+                            Text(
+                              user.getContactDisplayname(contactsManager),
+                              maxLines: 1,
+                              style: TextStyle(fontSize: 12),
+                            ),
+                            if (!connected)
+                              Icon(Icons.portable_wifi_off_outlined, size: 12),
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                ),
-              Positioned(
-                bottom: 8,
-                left: 8,
-                child: Material(
-                  elevation: theme.appBarTheme.elevation ?? 4,
-                  shadowColor: theme.appBarTheme.shadowColor,
-                  borderRadius: BorderRadius.circular(7),
-                  color: Theme.of(
-                    context,
-                  ).colorScheme.surfaceBright.withAlpha(230),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 4.0,
-                      vertical: 2.0,
-                    ),
-                    child: Row(
-                      mainAxisSize: .min,
-                      spacing: 4,
-                      children: [
-                        if (audio != null)
-                          Icon(
-                            audio?.muted == false ? Icons.mic : Icons.mic_off,
-                            size: 12,
-                          ),
-                        if (this.video?.isScreenShare == true)
-                          Icon(Icons.screen_share_outlined, size: 12),
-                        Text(
-                          user.getContactDisplayname(
-                            Matrix.of(context).contactsManager,
-                          ),
-                          maxLines: 1,
-                          style: TextStyle(fontSize: 12),
-                        ),
-                        if (!connected)
-                          Icon(Icons.portable_wifi_off_outlined, size: 12),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ],
+                ],
+              );
+            },
           ),
         ),
       ),

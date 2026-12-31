@@ -186,22 +186,27 @@ class _AdaptableReactorsDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final contactsManager = Matrix.of(context).contactsManager;
     final body = SingleChildScrollView(
-      child: Wrap(
-        spacing: 8.0,
-        runSpacing: 4.0,
-        alignment: WrapAlignment.center,
-        children: <Widget>[
-          for (final reactor in reactionEntry!.reactors!)
-            Chip(
-              avatar: Avatar(
-                mxContent: reactor.avatarUrl,
-                name: reactor.getContactDisplayname(contactsManager),
-                client: client,
-                presenceUserId: reactor.stateKey,
-              ),
-              label: Text(reactor.getContactDisplayname(contactsManager)),
-            ),
-        ],
+      child: ListenableBuilder(
+        listenable: contactsManager,
+        builder: (context, child) {
+          return Wrap(
+            spacing: 8.0,
+            runSpacing: 4.0,
+            alignment: WrapAlignment.center,
+            children: <Widget>[
+              for (final reactor in reactionEntry!.reactors!)
+                Chip(
+                  avatar: Avatar(
+                    mxContent: reactor.avatarUrl,
+                    name: reactor.getContactDisplayname(contactsManager),
+                    client: client,
+                    presenceUserId: reactor.stateKey,
+                  ),
+                  label: Text(reactor.getContactDisplayname(contactsManager)),
+                ),
+            ],
+          );
+        },
       ),
     );
 

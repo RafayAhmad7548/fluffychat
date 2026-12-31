@@ -39,6 +39,7 @@ class EventInfoDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final originalSource = event.originalSource;
+    final contactsManager = Matrix.of(context).contactsManager;
     return Scaffold(
       appBar: AppBar(
         title: Text(L10n.of(context).messageInfo),
@@ -48,19 +49,24 @@ class EventInfoDialog extends StatelessWidget {
       ),
       body: ListView(
         children: [
-          ListTile(
-            leading: Avatar(
-              mxContent: event.senderFromMemoryOrFallback.avatarUrl,
-              name: event.senderFromMemoryOrFallback.getContactDisplayname(
-                Matrix.of(context).contactsManager,
-              ),
-              client: event.room.client,
-              presenceUserId: event.senderId,
-            ),
-            title: Text(L10n.of(context).sender),
-            subtitle: Text(
-              '${event.senderFromMemoryOrFallback.getContactDisplayname(Matrix.of(context).contactsManager)} [${event.senderId}]',
-            ),
+          ListenableBuilder(
+            listenable: contactsManager,
+            builder: (context, child) {
+              return ListTile(
+                leading: Avatar(
+                  mxContent: event.senderFromMemoryOrFallback.avatarUrl,
+                  name: event.senderFromMemoryOrFallback.getContactDisplayname(
+                    contactsManager,
+                  ),
+                  client: event.room.client,
+                  presenceUserId: event.senderId,
+                ),
+                title: Text(L10n.of(context).sender),
+                subtitle: Text(
+                  '${event.senderFromMemoryOrFallback.getContactDisplayname(contactsManager)} [${event.senderId}]',
+                ),
+              );
+            },
           ),
           ListTile(
             title: Text('${L10n.of(context).time}:'),

@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:caldav/caldav.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/utils/adaptive_bottom_sheet.dart';
-import 'package:fluffychat/utils/contacts_manager.dart';
 import 'package:fluffychat/widgets/avatar.dart';
 import 'package:fluffychat/widgets/future_loading_dialog.dart';
 import 'package:fluffychat/widgets/matrix.dart';
@@ -22,13 +21,19 @@ class SaveConntactBottomSheet extends StatefulWidget {
 }
 
 class _SaveConntactBottomSheetState extends State<SaveConntactBottomSheet> {
-  ContactsManager get contactsManager => Matrix.of(context).contactsManager;
+  late final contactsManager = Matrix.of(context).contactsManager;
 
   final _searchController = TextEditingController();
   Timer? _debounce;
 
   late final List<Contact> _allContacts = contactsManager.contactList;
   late List<Contact> _contacts = _allContacts;
+
+  @override
+  void initState() {
+    super.initState();
+    contactsManager.addListener(_searchCallback);
+  }
 
   void _showNewContactSheet() {
     context.pop();
@@ -64,10 +69,30 @@ class _SaveConntactBottomSheetState extends State<SaveConntactBottomSheet> {
     );
   }
 
+  void _searchCallback() => _search(_searchController.text);
+
+  void _search(String value) {
+    setState(() {
+      if (value.isEmpty) {
+        _contacts = _allContacts;
+      } else {
+        final query = value.trim().toLowerCase();
+        _contacts = _allContacts
+            .where(
+              (contact) => contact.formattedName
+                  .toLowerCase()
+                  .contains(query),
+            )
+            .toList();
+      }
+    });
+  }
+
   @override
   void dispose() {
     _searchController.dispose();
     _debounce?.cancel();
+    contactsManager.removeListener(_searchCallback);
     super.dispose();
   }
 
@@ -93,20 +118,7 @@ class _SaveConntactBottomSheetState extends State<SaveConntactBottomSheet> {
               onChanged: (value) {
                 if (_debounce?.isActive ?? false) _debounce?.cancel();
                 _debounce = Timer(Duration(milliseconds: 200), () {
-                  setState(() {
-                    if (value.isEmpty) {
-                      _contacts = _allContacts;
-                    } else {
-                      final query = value.trim().toLowerCase();
-                      _contacts = _allContacts
-                          .where(
-                            (contact) => contact.formattedName
-                                .toLowerCase()
-                                .contains(query),
-                          )
-                          .toList();
-                    }
-                  });
+                  _search(value);
                 });
               },
             ),

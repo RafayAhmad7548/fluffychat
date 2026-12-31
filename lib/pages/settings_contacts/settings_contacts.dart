@@ -1,7 +1,6 @@
 import 'package:caldav/caldav.dart';
 import 'package:fluffychat/pages/settings_contacts/login_carddav_dialog.dart';
 import 'package:fluffychat/pages/settings_contacts/settings_contacts_view.dart';
-import 'package:fluffychat/utils/contacts_manager.dart';
 import 'package:fluffychat/widgets/matrix.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix_api_lite/utils/logs.dart';
@@ -15,14 +14,14 @@ class ContactsSettings extends StatefulWidget {
 }
 
 class ContactsSettingsController extends State<ContactsSettings> {
-  late final SharedPreferences _sharedPrefs;
+  late SharedPreferences _sharedPrefs;
 
   bool loading = true;
 
   Set<String> enabledAddressBooks = {};
   final String _enabledAddressBooksKey = 'carddav_enabled_address_books';
 
-  ContactsManager get contactsManager => Matrix.of(context).contactsManager;
+  late final contactsManager = Matrix.of(context).contactsManager;
   List<AddressBook> get addressBooks => contactsManager.addressBooks;
 
   bool get cardDAVLoggedIn => contactsManager.cardDAVLoggedIn;
@@ -30,6 +29,7 @@ class ContactsSettingsController extends State<ContactsSettings> {
   @override
   void initState() {
     super.initState();
+    contactsManager.addListener(_initAsync);
     _initAsync();
   }
 
@@ -47,7 +47,9 @@ class ContactsSettingsController extends State<ContactsSettings> {
     } catch (e, s) {
       Logs().w('Unable to load address books', e, s);
     } finally {
-      setState(() => loading = false);
+      if (mounted) {
+        setState(() => loading = false);
+      }
     }
   }
 
@@ -92,6 +94,12 @@ class ContactsSettingsController extends State<ContactsSettings> {
       enabledAddressBooks.toList(),
     );
     contactsManager.loadContacts(enabledAddressBooks);
+  }
+
+  @override
+  void dispose() {
+    contactsManager.removeListener(_initAsync);
+    super.dispose();
   }
 
   @override

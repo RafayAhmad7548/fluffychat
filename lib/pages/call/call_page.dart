@@ -67,6 +67,8 @@ class CallPage extends StatelessWidget {
           disabledForegroundColor: theme.colorScheme.onInverseSurface,
         ).merge(iconButtonStyle);
 
+        final contactsManager = Matrix.of(context).contactsManager;
+
         return MediaQuery.removePadding(
           context: context,
           removeBottom: mini,
@@ -133,15 +135,18 @@ class CallPage extends StatelessWidget {
                 title: Column(
                   mainAxisSize: .min,
                   children: [
-                    Text(
-                      room.getContactDisplayname(
-                        Matrix.of(context).contactsManager,
-                      ),
-                      maxLines: 1,
-                      overflow: .ellipsis,
-                      style: mini
-                          ? TextStyle(fontSize: 11, fontWeight: .bold)
-                          : null,
+                    ListenableBuilder(
+                      listenable: contactsManager,
+                      builder: (context, child) {
+                        return Text(
+                          room.getContactDisplayname(contactsManager),
+                          maxLines: 1,
+                          overflow: .ellipsis,
+                          style: mini
+                              ? TextStyle(fontSize: 11, fontWeight: .bold)
+                              : null,
+                        );
+                      },
                     ),
                     if (activeMembers > 0)
                       Text(

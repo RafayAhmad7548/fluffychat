@@ -33,6 +33,7 @@ class ChatAppBarTitle extends StatelessWidget {
         ),
       );
     }
+    final contactsManager = Matrix.of(context).contactsManager;
     return InkWell(
       hoverColor: Colors.transparent,
       splashColor: Colors.transparent,
@@ -42,143 +43,159 @@ class ChatAppBarTitle extends StatelessWidget {
           : () => FluffyThemes.isThreeColumnMode(context)
                 ? controller.toggleDisplayChatDetailsColumn()
                 : context.go('/rooms/${room.id}/details'),
-      child: Row(
-        children: [
-          Hero(
-            tag: 'content_banner',
-            child: Avatar(
-              mxContent: room.avatar,
-              name: room.getContactDisplayname(
-                Matrix.of(context).contactsManager,
-                MatrixLocals(L10n.of(context)),
+      child: ListenableBuilder(
+        listenable: contactsManager,
+        builder: (context, child) {
+          return Row(
+            children: [
+              Hero(
+                tag: 'content_banner',
+                child: Avatar(
+                  mxContent: room.avatar,
+                  name: room.getContactDisplayname(
+                    contactsManager,
+                    MatrixLocals(L10n.of(context)),
+                  ),
+                  size: 32,
+                ),
               ),
-              size: 32,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              mainAxisSize: .min,
-              crossAxisAlignment: .start,
-              children: [
-                Row(
-                  spacing: 4,
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  mainAxisSize: .min,
+                  crossAxisAlignment: .start,
                   children: [
-                    if (room.allUsersVerified)
-                      Icon(
-                        Icons.verified,
-                        color: Theme.of(context).colorScheme.primary,
-                        size: 16,
-                      ),
-                    Expanded(
-                      child: Text(
-                        room.getContactDisplayname(
-                          Matrix.of(context).contactsManager,
-                          MatrixLocals(L10n.of(context)),
+                    Row(
+                      spacing: 4,
+                      children: [
+                        if (room.allUsersVerified)
+                          Icon(
+                            Icons.verified,
+                            color: Theme.of(context).colorScheme.primary,
+                            size: 16,
+                          ),
+                        Expanded(
+                          child: Text(
+                            room.getContactDisplayname(
+                              contactsManager,
+                              MatrixLocals(L10n.of(context)),
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 16),
+                          ),
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 16),
-                      ),
+                      ],
+                    ),
+                    StreamBuilder(
+                      stream: room.client.onSyncStatus.stream,
+                      builder: (context, snapshot) {
+                        final status =
+                            room.client.onSyncStatus.value ??
+                            const SyncStatusUpdate(
+                              SyncStatus.waitingForResponse,
+                            );
+                        final hide =
+                            FluffyThemes.isColumnMode(context) ||
+                            (room.client.onSync.value != null &&
+                                status.status != SyncStatus.error &&
+                                room.client.prevBatch != null);
+                        final style = TextStyle(fontSize: 11);
+                        return AnimatedSize(
+                          duration: FluffyThemes.animationDuration,
+                          child: hide
+                              ? room.isDirectChat
+                                    ? PresenceBuilder(
+                                        userId: room.directChatMatrixID,
+                                        builder: (context, presence) {
+                                          final statusMessage = presence
+                                              ?.statusMsg
+                                              ?.trim();
+
+                                          final lastActiveTimestamp =
+                                              presence?.lastActiveTimestamp;
+
+                                          final texts = [
+                                            if (presence?.currentlyActive ==
+                                                true)
+                                              L10n.of(context).currentlyActive
+                                            else if (lastActiveTimestamp !=
+                                                null)
+                                              L10n.of(context).lastActiveAgo(
+                                                lastActiveTimestamp
+                                                    .localizedTimeShort(
+                                                      context,
+                                                    ),
+                                              ),
+                                            ?statusMessage,
+                                          ];
+                                          final text = texts.join(' ◦ ');
+                                          if (text.isEmpty) {
+                                            return const SizedBox.shrink();
+                                          }
+
+                                          return Text(text, style: style);
+                                        },
+                                      )
+                                    : Row(
+                                        children: [
+                                          if (room.summary.mJoinedMemberCount !=
+                                              null)
+                                            Text(
+                                              L10n.of(
+                                                context,
+                                              ).countParticipants(
+                                                (room
+                                                            .summary
+                                                            .mJoinedMemberCount ??
+                                                        1) +
+                                                    (room
+                                                            .summary
+                                                            .mInvitedMemberCount ??
+                                                        0),
+                                              ),
+                                              maxLines: 1,
+                                              style: style,
+                                            ),
+                                          if (room.topic.isNotEmpty) ...[
+                                            Text(' ◦ ', style: style),
+                                            Expanded(
+                                              child: Text(
+                                                room.topic,
+                                                style: style,
+                                                maxLines: 1,
+                                              ),
+                                            ),
+                                          ],
+                                        ],
+                                      )
+                              : Row(
+                                  children: [
+                                    SizedBox.square(
+                                      dimension: 10,
+                                      child: CircularProgressIndicator.adaptive(
+                                        strokeWidth: 1,
+                                        value: status.progress,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Expanded(
+                                      child: Text(
+                                        status.calcLocalizedString(context),
+                                        style: TextStyle(fontSize: 12),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                        );
+                      },
                     ),
                   ],
                 ),
-                StreamBuilder(
-                  stream: room.client.onSyncStatus.stream,
-                  builder: (context, snapshot) {
-                    final status =
-                        room.client.onSyncStatus.value ??
-                        const SyncStatusUpdate(SyncStatus.waitingForResponse);
-                    final hide =
-                        FluffyThemes.isColumnMode(context) ||
-                        (room.client.onSync.value != null &&
-                            status.status != SyncStatus.error &&
-                            room.client.prevBatch != null);
-                    final style = TextStyle(fontSize: 11);
-                    return AnimatedSize(
-                      duration: FluffyThemes.animationDuration,
-                      child: hide
-                          ? room.isDirectChat
-                                ? PresenceBuilder(
-                                    userId: room.directChatMatrixID,
-                                    builder: (context, presence) {
-                                      final statusMessage = presence?.statusMsg
-                                          ?.trim();
-
-                                      final lastActiveTimestamp =
-                                          presence?.lastActiveTimestamp;
-
-                                      final texts = [
-                                        if (presence?.currentlyActive == true)
-                                          L10n.of(context).currentlyActive
-                                        else if (lastActiveTimestamp != null)
-                                          L10n.of(context).lastActiveAgo(
-                                            lastActiveTimestamp
-                                                .localizedTimeShort(context),
-                                          ),
-                                        ?statusMessage,
-                                      ];
-                                      final text = texts.join(' ◦ ');
-                                      if (text.isEmpty) {
-                                        return const SizedBox.shrink();
-                                      }
-
-                                      return Text(text, style: style);
-                                    },
-                                  )
-                                : Row(
-                                    children: [
-                                      if (room.summary.mJoinedMemberCount !=
-                                          null)
-                                        Text(
-                                          L10n.of(context).countParticipants(
-                                            (room.summary.mJoinedMemberCount ??
-                                                    1) +
-                                                (room
-                                                        .summary
-                                                        .mInvitedMemberCount ??
-                                                    0),
-                                          ),
-                                          maxLines: 1,
-                                          style: style,
-                                        ),
-                                      if (room.topic.isNotEmpty) ...[
-                                        Text(' ◦ ', style: style),
-                                        Expanded(
-                                          child: Text(
-                                            room.topic,
-                                            style: style,
-                                            maxLines: 1,
-                                          ),
-                                        ),
-                                      ],
-                                    ],
-                                  )
-                          : Row(
-                              children: [
-                                SizedBox.square(
-                                  dimension: 10,
-                                  child: CircularProgressIndicator.adaptive(
-                                    strokeWidth: 1,
-                                    value: status.progress,
-                                  ),
-                                ),
-                                const SizedBox(width: 4),
-                                Expanded(
-                                  child: Text(
-                                    status.calcLocalizedString(context),
-                                    style: TextStyle(fontSize: 12),
-                                  ),
-                                ),
-                              ],
-                            ),
-                    );
-                  },
-                ),
-              ],
-            ),
-          ),
-        ],
+              ),
+            ],
+          );
+        },
       ),
     );
   }

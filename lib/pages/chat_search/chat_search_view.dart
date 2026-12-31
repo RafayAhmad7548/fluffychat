@@ -36,18 +36,24 @@ class ChatSearchView extends StatelessWidget {
     }
 
     final theme = Theme.of(context);
+    final contactsManager = Matrix.of(context).contactsManager;
 
     return Scaffold(
       appBar: AppBar(
         leading: const Center(child: BackButton()),
         titleSpacing: 0,
-        title: Text(
-          L10n.of(context).searchIn(
-            room.getContactDisplayname(
-              Matrix.of(context).contactsManager,
-              MatrixLocals(L10n.of(context)),
-            ),
-          ),
+        title: ListenableBuilder(
+          listenable: contactsManager,
+          builder: (context, child) {
+            return Text(
+              L10n.of(context).searchIn(
+                room.getContactDisplayname(
+                  contactsManager,
+                  MatrixLocals(L10n.of(context)),
+                ),
+              ),
+            );
+          },
         ),
       ),
       body: MaxWidthBody(

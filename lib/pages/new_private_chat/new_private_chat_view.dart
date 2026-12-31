@@ -258,22 +258,30 @@ class NewPrivateChatView extends StatelessWidget {
                               ],
                             );
                           }
-                          return ListView.builder(
-                            itemCount: result.length,
-                            itemBuilder: (context, i) {
-                              final contact = result[i];
-                              final displayname = contact.getContactDisplayname(
-                                Matrix.of(context).contactsManager,
-                              );
-                              return ListTile(
-                                leading: Avatar(
-                                  name: displayname,
-                                  mxContent: contact.avatarUrl,
-                                  presenceUserId: contact.userId,
-                                ),
-                                title: Text(displayname),
-                                subtitle: Text(contact.userId),
-                                onTap: () => controller.openUserModal(contact),
+                          final contactsManager = Matrix.of(
+                            context,
+                          ).contactsManager;
+                          return ListenableBuilder(
+                            listenable: contactsManager,
+                            builder: (context, child) {
+                              return ListView.builder(
+                                itemCount: result.length,
+                                itemBuilder: (context, i) {
+                                  final contact = result[i];
+                                  final displayname = contact
+                                      .getContactDisplayname(contactsManager);
+                                  return ListTile(
+                                    leading: Avatar(
+                                      name: displayname,
+                                      mxContent: contact.avatarUrl,
+                                      presenceUserId: contact.userId,
+                                    ),
+                                    title: Text(displayname),
+                                    subtitle: Text(contact.userId),
+                                    onTap: () =>
+                                        controller.openUserModal(contact),
+                                  );
+                                },
                               );
                             },
                           );

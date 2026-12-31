@@ -36,7 +36,6 @@ class InvitationSelectionController extends State<InvitationSelection> {
   Future<List<User>> getContacts(BuildContext context) async {
     final client = Matrix.of(context).client;
     final room = client.getRoomById(roomId!)!;
-    final contactsManager = Matrix.of(context).contactsManager;
 
     final participants = (room.summary.mJoinedMemberCount ?? 0) > 100
         ? room.getParticipants()
@@ -48,13 +47,17 @@ class InvitationSelectionController extends State<InvitationSelection> {
         .where((r) => r.isDirectChat)
         .map((r) => r.unsafeGetUserFromMemoryOrFallback(r.directChatMatrixID!))
         .toList();
-    contacts.sort(
+    return contacts;
+  }
+
+  List<User> sortContacts(List<User> contacts) {
+    final contactsManager = Matrix.of(context).contactsManager;
+    return List<User>.of(contacts)..sort(
       (a, b) => a
           .getContactDisplayname(contactsManager)
           .toLowerCase()
           .compareTo(b.getContactDisplayname(contactsManager).toLowerCase()),
     );
-    return contacts;
   }
 
   Future<void> inviteAction(

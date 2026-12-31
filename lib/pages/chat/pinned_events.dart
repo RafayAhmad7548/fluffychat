@@ -80,39 +80,46 @@ class PinnedEvents extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
+    final contactsManager = Matrix.of(context).contactsManager;
+
     return FutureBuilder<Event?>(
       future: controller.room.getEventById(pinnedEventIds.last),
       builder: (context, snapshot) {
         final event = snapshot.data;
-        return ChatAppBarListTile(
-          title: event == null
-              ? snapshot.connectionState == ConnectionState.done
-                    ? L10n.of(context).oopsSomethingWentWrong
-                    : L10n.of(context).loadingPleaseWait
-              : L10n.of(context).senderMessage(
-                  event.senderId == event.room.client.userID
-                      ? L10n.of(context).you
-                      : event.senderFromMemoryOrFallback.getContactDisplayname(
-                          Matrix.of(context).contactsManager,
-                        ),
-                  event
-                      .calcLocalizedBody(
-                        MatrixLocals(L10n.of(context)),
-                        hideReply: true,
-                      )
-                      .replaceAll('\n', ' '),
-                ),
-          leading: IconButton(
-            splashRadius: 18,
-            iconSize: 18,
-            color: theme.colorScheme.onSurfaceVariant,
-            icon: const Icon(Icons.push_pin),
-            tooltip: L10n.of(context).unpin,
-            onPressed: controller.room.canSendEvent(EventTypes.RoomPinnedEvents)
-                ? () => controller.unpinEvent(pinnedEventIds.last)
-                : null,
-          ),
-          onTap: () => _displayPinnedEventsDialog(context),
+        return ListenableBuilder(
+          listenable: contactsManager,
+          builder: (context, child) {
+            return ChatAppBarListTile(
+              title: event == null
+                  ? snapshot.connectionState == ConnectionState.done
+                        ? L10n.of(context).oopsSomethingWentWrong
+                        : L10n.of(context).loadingPleaseWait
+                  : L10n.of(context).senderMessage(
+                      event.senderId == event.room.client.userID
+                          ? L10n.of(context).you
+                          : event.senderFromMemoryOrFallback
+                                .getContactDisplayname(contactsManager),
+                      event
+                          .calcLocalizedBody(
+                            MatrixLocals(L10n.of(context)),
+                            hideReply: true,
+                          )
+                          .replaceAll('\n', ' '),
+                    ),
+              leading: IconButton(
+                splashRadius: 18,
+                iconSize: 18,
+                color: theme.colorScheme.onSurfaceVariant,
+                icon: const Icon(Icons.push_pin),
+                tooltip: L10n.of(context).unpin,
+                onPressed:
+                    controller.room.canSendEvent(EventTypes.RoomPinnedEvents)
+                    ? () => controller.unpinEvent(pinnedEventIds.last)
+                    : null,
+              ),
+              onTap: () => _displayPinnedEventsDialog(context),
+            );
+          },
         );
       },
     );

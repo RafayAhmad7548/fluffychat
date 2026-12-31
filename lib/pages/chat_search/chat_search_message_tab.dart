@@ -38,6 +38,7 @@ class ChatSearchMessageTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final contactsManager = Matrix.of(context).contactsManager;
     if (events.isEmpty && searchQuery.isEmpty) {
       return Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -46,14 +47,19 @@ class ChatSearchMessageTab extends StatelessWidget {
           const SizedBox(height: 8),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 32.0),
-            child: Text(
-              L10n.of(context).searchIn(
-                room.getContactDisplayname(
-                  Matrix.of(context).contactsManager,
-                  MatrixLocals(L10n.of(context)),
-                ),
-              ),
-              textAlign: TextAlign.center,
+            child: ListenableBuilder(
+              listenable: contactsManager,
+              builder: (context, child) {
+                return Text(
+                  L10n.of(context).searchIn(
+                    room.getContactDisplayname(
+                      contactsManager,
+                      MatrixLocals(L10n.of(context)),
+                    ),
+                  ),
+                  textAlign: TextAlign.center,
+                );
+              },
             ),
           ),
         ],
@@ -76,15 +82,22 @@ class ChatSearchMessageTab extends StatelessWidget {
           }
           final event = events[i];
           final sender = event.senderFromMemoryOrFallback;
-          final displayname = sender.getContactDisplayname(
-            Matrix.of(context).contactsManager,
-            i18n: MatrixLocals(L10n.of(context)),
-          );
-          return _MessageSearchResultListTile(
-            sender: sender,
-            displayname: displayname,
-            event: event,
-            room: room,
+
+          return ListenableBuilder(
+            listenable: contactsManager,
+            builder: (context, child) {
+              final displayname = sender.getContactDisplayname(
+                contactsManager,
+                i18n: MatrixLocals(L10n.of(context)),
+              );
+
+              return _MessageSearchResultListTile(
+                sender: sender,
+                displayname: displayname,
+                event: event,
+                room: room,
+              );
+            },
           );
         },
       ),

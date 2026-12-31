@@ -67,6 +67,7 @@ class AudioPlayerState extends State<AudioPlayerWidget> {
     final audioPlayer = matrix.voiceMessageEventId.value != widget.event.eventId
         ? null
         : matrix.audioPlayer;
+    final contactsManager = Matrix.of(context).contactsManager;
     if (audioPlayer != null) {
       if (audioPlayer.playing && !audioPlayer.isAtEndPosition) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -97,10 +98,15 @@ class AudioPlayerState extends State<AudioPlayerWidget> {
                   onTap: () => FluffyChatApp.router.go(
                     '/rooms/${widget.event.room.id}?event=${widget.event.eventId}',
                   ),
-                  child: Text(
-                    '🎙️ ${audioPlayer.position.minuteSecondString} / ${audioPlayer.duration?.minuteSecondString} - ${widget.event.senderFromMemoryOrFallback.getContactDisplayname(Matrix.of(context).contactsManager)}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                  child: ListenableBuilder(
+                    listenable: contactsManager,
+                    builder: (context, child) {
+                      return Text(
+                        '🎙️ ${audioPlayer.position.minuteSecondString} / ${audioPlayer.duration?.minuteSecondString} - ${widget.event.senderFromMemoryOrFallback.getContactDisplayname(contactsManager)}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      );
+                    },
                   ),
                 ),
               ),

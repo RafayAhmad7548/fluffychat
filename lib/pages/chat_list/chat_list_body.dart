@@ -75,6 +75,7 @@ class ChatListViewBody extends StatelessWidget {
                   spaceDelegateCandidates[room.id] == null,
             )
             .toList();
+        final contactsManager = Matrix.of(context).contactsManager;
 
         return CustomScrollView(
           controller: controller.scrollController,
@@ -109,20 +110,23 @@ class ChatListViewBody extends StatelessWidget {
                     curve: FluffyThemes.animationCurve,
                     child: userSearchResult == null
                         ? null
-                        : ListView.builder(
-                            scrollDirection: Axis.horizontal,
-                            itemCount: userSearchResult.results.length,
-                            itemBuilder: (context, i) => _SearchItem(
-                              title: userSearchResult.results[i]
-                                  .getContactDisplayname(
-                                    Matrix.of(context).contactsManager,
+                        : ListenableBuilder(
+                            listenable: contactsManager,
+                            builder: (context, child) {
+                              return ListView.builder(
+                                scrollDirection: Axis.horizontal,
+                                itemCount: userSearchResult.results.length,
+                                itemBuilder: (context, i) => _SearchItem(
+                                  title: userSearchResult.results[i]
+                                      .getContactDisplayname(contactsManager),
+                                  avatar: userSearchResult.results[i].avatarUrl,
+                                  onPressed: () => UserDialog.show(
+                                    context: context,
+                                    profile: userSearchResult.results[i],
                                   ),
-                              avatar: userSearchResult.results[i].avatarUrl,
-                              onPressed: () => UserDialog.show(
-                                context: context,
-                                profile: userSearchResult.results[i],
-                              ),
-                            ),
+                                ),
+                              );
+                            },
                           ),
                   ),
                 ],

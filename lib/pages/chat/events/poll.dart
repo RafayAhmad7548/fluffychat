@@ -97,6 +97,7 @@ class PollWidget extends StatelessWidget {
                 .where((entry) => entry.value.contains(answer.id))
                 .map((entry) => entry.key)
                 .toSet();
+            final contactsManager = Matrix.of(context).contactsManager;
             return Material(
               color: Colors.transparent,
               clipBehavior: Clip.hardEdge,
@@ -132,41 +133,51 @@ class PollWidget extends StatelessWidget {
                         children: [
                           SingleChildScrollView(
                             scrollDirection: Axis.horizontal,
-                            child: Row(
-                              children: [
-                                Text(
-                                  L10n.of(
-                                    context,
-                                  ).countVotes(votedUserIds.length),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    color: linkColor,
-                                    fontSize: 12,
-                                  ),
-                                ),
-                                const SizedBox(width: 2),
-                                ...votedUserIds.map((userId) {
-                                  final user = event.room
-                                      .getState(EventTypes.RoomMember, userId)
-                                      ?.asUser(event.room);
-                                  return Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 2.0,
+                            child: ListenableBuilder(
+                              listenable: contactsManager,
+                              builder: (context, child) {
+                                return Row(
+                                  children: [
+                                    Text(
+                                      L10n.of(
+                                        context,
+                                      ).countVotes(votedUserIds.length),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        color: linkColor,
+                                        fontSize: 12,
+                                      ),
                                     ),
-                                    child: Avatar(
-                                      mxContent: user?.avatarUrl,
-                                      name:
-                                          user?.getContactDisplayname(
-                                            Matrix.of(context).contactsManager,
-                                          ) ??
-                                          userId.localpart,
-                                      size: 12,
-                                    ),
-                                  );
-                                }),
-                                const SizedBox(width: 2),
-                              ],
+                                    const SizedBox(width: 2),
+                                    ...votedUserIds.map((userId) {
+                                      final user = event.room
+                                          .getState(
+                                            EventTypes.RoomMember,
+                                            userId,
+                                          )
+                                          ?.asUser(event.room);
+                                      return Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 2.0,
+                                        ),
+                                        child: Avatar(
+                                          mxContent: user?.avatarUrl,
+                                          name:
+                                              user?.getContactDisplayname(
+                                                Matrix.of(
+                                                  context,
+                                                ).contactsManager,
+                                              ) ??
+                                              userId.localpart,
+                                          size: 12,
+                                        ),
+                                      );
+                                    }),
+                                    const SizedBox(width: 2),
+                                  ],
+                                );
+                              },
                             ),
                           ),
                           LinearProgressIndicator(

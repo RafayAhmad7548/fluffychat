@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:caldav/caldav.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:matrix/matrix_api_lite/utils/logs.dart';
 import 'package:path_provider/path_provider.dart';
@@ -11,7 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:synchronized/synchronized.dart';
 import 'package:uuid/uuid.dart';
 
-class ContactsManager {
+class ContactsManager extends ChangeNotifier {
   CardDavClient? _cardDavClient;
   final _secureStorage = FlutterSecureStorage();
   late final SharedPreferences _sharedPrefs;
@@ -50,10 +51,11 @@ class ContactsManager {
         username: username,
         password: password,
       );
+      notifyListeners();
 
       final enabledAddressBooks =
           _sharedPrefs.getStringList(_enabledAddressBooksKey) ?? [];
-      await loadAddressBooks();
+      await _loadAddressBooks();
       await loadContacts(enabledAddressBooks.toSet());
     } catch (e) {
       Logs().w('[ContactsManager] intiliazation failed', e);
@@ -70,6 +72,7 @@ class ContactsManager {
       username: username,
       password: password,
     );
+    notifyListeners();
 
     await _secureStorage.write(key: _serverUrlKey, value: serverUrl);
     await _secureStorage.write(key: _usernameKey, value: username);
@@ -77,15 +80,16 @@ class ContactsManager {
 
     final enabledAddressBooks =
         _sharedPrefs.getStringList(_enabledAddressBooksKey) ?? [];
-    await loadAddressBooks();
+    await _loadAddressBooks();
     await loadContacts(enabledAddressBooks.toSet());
   }
 
-  Future<void> loadAddressBooks() async {
+  Future<void> _loadAddressBooks() async {
     final books = await _cardDavClient?.getAddressBooks() ?? [];
     _addressBooks
       ..clear()
       ..addAll(books);
+    notifyListeners();
   }
 
   Future<void> loadContacts(Set<String> enabledAddressBooks) async {
@@ -135,6 +139,7 @@ class ContactsManager {
         }
       }
     }
+    notifyListeners();
     _saveContactLookupMap();
   }
 
@@ -150,6 +155,7 @@ class ContactsManager {
       _contactLookup
         ..clear()
         ..addAll(decoded);
+      notifyListeners();
     } catch (e) {
       Logs().w(
         '[ContactsManager] failed to load contact lookup map from disk',
@@ -204,6 +210,7 @@ class ContactsManager {
       );
       _contactList.add(updatedContact!);
       _contactLookup.putIfAbsent(matrixID, () => contact.formattedName);
+      notifyListeners();
       _saveContactLookupMap();
 
       return true;
@@ -243,7 +250,9 @@ class ContactsManager {
   String? getContactDisplayname(String matrixIDOrPhone) =>
       _contactLookup[matrixIDOrPhone];
 
+  @override
   void dispose() {
     _cardDavClient?.close();
+    super.dispose();
   }
 }

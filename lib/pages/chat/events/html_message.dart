@@ -184,6 +184,8 @@ class HtmlMessage extends StatelessWidget {
       );
     }
 
+    final contactsManager = Matrix.of(context).contactsManager;
+
     switch (node.localName) {
       case 'br':
         return const TextSpan(text: '\n');
@@ -197,16 +199,19 @@ class HtmlMessage extends StatelessWidget {
           if (matrixId.sigil == '@') {
             final user = room.unsafeGetUserFromMemoryOrFallback(matrixId);
             return WidgetSpan(
-              child: MatrixPill(
-                key: Key('user_pill_$matrixId'),
-                name: user.getContactDisplayname(
-                  Matrix.of(context).contactsManager,
-                ),
-                avatar: user.avatarUrl,
-                uri: href,
-                outerContext: context,
-                fontSize: fontSize,
-                color: linkStyle.color,
+              child: ListenableBuilder(
+                listenable: contactsManager,
+                builder: (context, child) {
+                  return MatrixPill(
+                    key: Key('user_pill_$matrixId'),
+                    name: user.getContactDisplayname(contactsManager),
+                    avatar: user.avatarUrl,
+                    uri: href,
+                    outerContext: context,
+                    fontSize: fontSize,
+                    color: linkStyle.color,
+                  );
+                },
               ),
             );
           }
@@ -215,17 +220,20 @@ class HtmlMessage extends StatelessWidget {
                 ? this.room.client.getRoomById(matrixId)
                 : this.room.client.getRoomByAlias(matrixId);
             return WidgetSpan(
-              child: MatrixPill(
-                name:
-                    room?.getContactDisplayname(
-                      Matrix.of(context).contactsManager,
-                    ) ??
-                    matrixId,
-                avatar: room?.avatar,
-                uri: href,
-                outerContext: context,
-                fontSize: fontSize,
-                color: linkStyle.color,
+              child: ListenableBuilder(
+                listenable: contactsManager,
+                builder: (context, child) {
+                  return MatrixPill(
+                    name:
+                        room?.getContactDisplayname(contactsManager) ??
+                        matrixId,
+                    avatar: room?.avatar,
+                    uri: href,
+                    outerContext: context,
+                    fontSize: fontSize,
+                    color: linkStyle.color,
+                  );
+                },
               ),
             );
           }

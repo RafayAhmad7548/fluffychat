@@ -22,9 +22,7 @@ class ChatInvitePreview extends StatelessWidget {
     final inviteState = room.unsafeGetUserFromMemoryOrFallback(
       room.client.userID!,
     );
-    final sender = room
-        .unsafeGetUserFromMemoryOrFallback(inviteState.senderId)
-        .getContactDisplayname(Matrix.of(context).contactsManager);
+    final contactsManager = Matrix.of(context).contactsManager;
     final nameOrAlias = room.name.isNotEmpty
         ? room.name
         : room.canonicalAlias.isNotEmpty
@@ -37,40 +35,46 @@ class ChatInvitePreview extends StatelessWidget {
         padding: const EdgeInsets.all(32.0),
         alignment: .center,
         constraints: BoxConstraints(maxWidth: 320),
-        child: Column(
-          mainAxisAlignment: .center,
-          crossAxisAlignment: .center,
-          spacing: 16,
-          children: [
-            Avatar(
-              mxContent: roomAvatar,
-              name: room.getContactDisplayname(
-                Matrix.of(context).contactsManager,
-              ),
-              size: Avatar.defaultSize * 2.5,
-              onTap: roomAvatar != null
-                  ? () => showDialog(
-                      context: context,
-                      builder: (_) => MxcImageViewer(roomAvatar),
-                    )
-                  : null,
-              borderRadius: room.isSpace
-                  ? BorderRadius.circular(AppConfig.spaceBorderRadius * 2.5)
-                  : null,
-            ),
-            Text(
-              nameOrAlias == null
-                  ? L10n.of(context).youInvitedBy(sender)
-                  : room.isSpace
-                  ? L10n.of(
-                      context,
-                    ).senderHasInvitedYouToTheSpace(sender, nameOrAlias)
-                  : L10n.of(
-                      context,
-                    ).senderHasInvitedYouToTheChat(sender, nameOrAlias),
-              textAlign: .center,
-            ),
-          ],
+        child: ListenableBuilder(
+          listenable: contactsManager,
+          builder: (context, child) {
+            final sender = room
+                .unsafeGetUserFromMemoryOrFallback(inviteState.senderId)
+                .getContactDisplayname(contactsManager);
+            return Column(
+              mainAxisAlignment: .center,
+              crossAxisAlignment: .center,
+              spacing: 16,
+              children: [
+                Avatar(
+                  mxContent: roomAvatar,
+                  name: room.getContactDisplayname(contactsManager),
+                  size: Avatar.defaultSize * 2.5,
+                  onTap: roomAvatar != null
+                      ? () => showDialog(
+                          context: context,
+                          builder: (_) => MxcImageViewer(roomAvatar),
+                        )
+                      : null,
+                  borderRadius: room.isSpace
+                      ? BorderRadius.circular(AppConfig.spaceBorderRadius * 2.5)
+                      : null,
+                ),
+                Text(
+                  nameOrAlias == null
+                      ? L10n.of(context).youInvitedBy(sender)
+                      : room.isSpace
+                      ? L10n.of(
+                          context,
+                        ).senderHasInvitedYouToTheSpace(sender, nameOrAlias)
+                      : L10n.of(
+                          context,
+                        ).senderHasInvitedYouToTheChat(sender, nameOrAlias),
+                  textAlign: .center,
+                ),
+              ],
+            );
+          },
         ),
       ),
     );

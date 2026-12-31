@@ -8,6 +8,7 @@ import 'dart:math';
 import 'package:fluffychat/config/setting_keys.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/utils/contact_extensions.dart';
+import 'package:fluffychat/utils/contacts_manager.dart';
 import 'package:fluffychat/widgets/matrix.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart';
@@ -37,18 +38,27 @@ class _CuteContentState extends State<CuteContent> {
     return FutureBuilder<User?>(
       future: widget.event.fetchSenderUser(),
       builder: (context, snapshot) {
-        final label = generateLabel(context, snapshot.data);
+        final contactsManager = Matrix.of(context).contactsManager;
 
-        return GestureDetector(
-          onTap: addOverlay,
-          child: Column(
-            mainAxisSize: .min,
-            mainAxisAlignment: .center,
-            children: [
-              Text(widget.event.text, style: const TextStyle(fontSize: 150)),
-              if (label != null) Text(label),
-            ],
-          ),
+        return ListenableBuilder(
+          listenable: contactsManager,
+          builder: (context, child) {
+            final label = generateLabel(contactsManager, snapshot.data);
+            return GestureDetector(
+              onTap: addOverlay,
+              child: Column(
+                mainAxisSize: .min,
+                mainAxisAlignment: .center,
+                children: [
+                  Text(
+                    widget.event.text,
+                    style: const TextStyle(fontSize: 150),
+                  ),
+                  if (label != null) Text(label),
+                ],
+              ),
+            );
+          },
         );
       },
     );
@@ -72,23 +82,22 @@ class _CuteContentState extends State<CuteContent> {
     Overlay.of(context).insert(overlay);
   }
 
-  String? generateLabel(BuildContext context, User? user) {
-    final contactsManager = Matrix.of(context).contactsManager;
+  String? generateLabel(ContactsManager contactsManager, User? user) {
     switch (widget.event.content['cute_type']) {
       case 'googly_eyes':
         return L10n.of(context).googlyEyesContent(
-          (user ?? widget.event.senderFromMemoryOrFallback) 
-            .getContactDisplayname(contactsManager)
+          (user ?? widget.event.senderFromMemoryOrFallback)
+              .getContactDisplayname(contactsManager),
         );
       case 'cuddle':
         return L10n.of(context).cuddleContent(
-          (user ?? widget.event.senderFromMemoryOrFallback) 
-            .getContactDisplayname(contactsManager)
+          (user ?? widget.event.senderFromMemoryOrFallback)
+              .getContactDisplayname(contactsManager),
         );
       case 'hug':
         return L10n.of(context).hugContent(
-          (user ?? widget.event.senderFromMemoryOrFallback) 
-            .getContactDisplayname(contactsManager)
+          (user ?? widget.event.senderFromMemoryOrFallback)
+              .getContactDisplayname(contactsManager),
         );
     }
     return null;

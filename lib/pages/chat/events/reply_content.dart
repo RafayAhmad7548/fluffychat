@@ -68,15 +68,21 @@ class ReplyContent extends StatelessWidget {
                   initialData: displayEvent.senderFromMemoryOrFallback,
                   future: displayEvent.fetchSenderUser(),
                   builder: (context, snapshot) {
-                    return Text(
-                      '${snapshot.data?.getContactDisplayname(Matrix.of(context).contactsManager) ?? displayEvent.senderFromMemoryOrFallback.getContactDisplayname(Matrix.of(context).contactsManager)}:',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: color,
-                        fontSize: fontSize,
-                      ),
+                    final contactsManager = Matrix.of(context).contactsManager;
+                    return ListenableBuilder(
+                      listenable: contactsManager,
+                      builder: (context, child) {
+                        return Text(
+                          '${snapshot.data?.getContactDisplayname(contactsManager) ?? displayEvent.senderFromMemoryOrFallback.getContactDisplayname(contactsManager)}:',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: color,
+                            fontSize: fontSize,
+                          ),
+                        );
+                      },
                     );
                   },
                 ),
