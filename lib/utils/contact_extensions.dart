@@ -33,7 +33,14 @@ extension RoomContactExtension on Room {
       );
       if (contactDisplayName == null &&
           _isTrustedForPhoneMatching(directChatMatrixID!)) {
-        contactDisplayName = _lookupByPhone(getLocalizedDisplayname(i18n), contactsManager);
+        contactDisplayName =
+            _lookupByPhone(getLocalizedDisplayname(i18n), contactsManager) ??
+            _lookupByPhone(
+              unsafeGetUserFromMemoryOrFallback(
+                directChatMatrixID!,
+              ).displayName,
+              contactsManager,
+            );
       }
     }
     return contactDisplayName ?? getLocalizedDisplayname(i18n);
