@@ -1,10 +1,14 @@
 import 'dart:collection';
+import 'dart:convert';
+import 'dart:io';
 
 import 'package:caldav/caldav.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:matrix/matrix_api_lite/utils/logs.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:phone_numbers_parser/phone_numbers_parser.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:synchronized/synchronized.dart';
 import 'package:uuid/uuid.dart';
 
 class ContactsManager {
@@ -20,6 +24,7 @@ class ContactsManager {
   final String _passwordKey = 'carddav_password';
 
   final Map<String, String> _contactLookup = {};
+  final _saveLock = Lock();
 
   final List<Contact> _contactList = [];
   List<Contact> get contactList => UnmodifiableListView(_contactList);
@@ -31,6 +36,7 @@ class ContactsManager {
 
   Future<void> init() async {
     try {
+      await _loadContactLookupMapFromFile();
       _sharedPrefs = await SharedPreferences.getInstance();
 
       final serverUrl = await _secureStorage.read(key: _serverUrlKey);
@@ -76,13 +82,10 @@ class ContactsManager {
   }
 
   Future<void> loadAddressBooks() async {
-    try {
-      final books = await _cardDavClient?.getAddressBooks() ?? [];
-      _addressBooks.clear();
-      _addressBooks.addAll(books);
-    } catch (e) {
-      Logs().w('[ContactsManager] loadAddressBooks failed', e);
-    }
+    final books = await _cardDavClient?.getAddressBooks() ?? [];
+    _addressBooks
+      ..clear()
+      ..addAll(books);
   }
 
   Future<void> loadContacts(Set<String> enabledAddressBooks) async {
@@ -132,7 +135,46 @@ class ContactsManager {
         }
       }
     }
+    _saveContactLookupMap();
   }
+
+  Future<void> _loadContactLookupMapFromFile() async {
+    try {
+      final dir = await getApplicationSupportDirectory();
+      final path = '${dir.path}/contact_lookup.json';
+      final file = File(path);
+
+      if (!await file.exists()) return;
+      final jsonString = await file.readAsString();
+      final decoded = Map<String, String>.from(jsonDecode(jsonString));
+      _contactLookup
+        ..clear()
+        ..addAll(decoded);
+    } catch (e) {
+      Logs().w(
+        '[ContactsManager] failed to load contact lookup map from disk',
+        e,
+      );
+    }
+  }
+
+  Future<void> _saveContactLookupMap() => _saveLock.synchronized(() async {
+    try {
+      final dir = await getApplicationSupportDirectory();
+      final path = '${dir.path}/contact_lookup.json';
+      final pathNew = '${dir.path}/contact_lookup_new.json';
+      final fileNew = File(pathNew);
+      final jsonString = jsonEncode(_contactLookup);
+
+      await fileNew.writeAsString(jsonString, flush: true);
+      await fileNew.rename(path);
+    } catch (e) {
+      Logs().w(
+        '[ContactsManager] failed to save contact lookup map to disk',
+        e,
+      );
+    }
+  });
 
   bool isContactSaved(String matrixIDOrPhone) =>
       _contactLookup.containsKey(matrixIDOrPhone);
@@ -162,6 +204,7 @@ class ContactsManager {
       );
       _contactList.add(updatedContact!);
       _contactLookup.putIfAbsent(matrixID, () => contact.formattedName);
+      _saveContactLookupMap();
 
       return true;
     } catch (e) {
