@@ -28,13 +28,25 @@ extension RoomContactExtension on Room {
   ]) {
     String? contactDisplayName;
     if (isDirectChat) {
-      contactDisplayName = contactsManager.getContactDisplayname(
+      final bridgedUser = getParticipants(const [Membership.join])
+          .where(
+            (user) =>
+                user.id != client.userID && _isTrustedForPhoneMatching(user.id),
+          )
+          .singleOrNull;
+      if (bridgedUser != null) {
+        contactDisplayName = contactsManager.getContactDisplayname(
+          bridgedUser.id,
+        );
+      }
+      contactDisplayName ??= contactsManager.getContactDisplayname(
         directChatMatrixID!,
       );
       if (contactDisplayName == null &&
           _isTrustedForPhoneMatching(directChatMatrixID!)) {
         contactDisplayName =
             _lookupByPhone(getLocalizedDisplayname(i18n), contactsManager) ??
+            _lookupByPhone(bridgedUser?.displayName, contactsManager) ??
             _lookupByPhone(
               unsafeGetUserFromMemoryOrFallback(
                 directChatMatrixID!,
