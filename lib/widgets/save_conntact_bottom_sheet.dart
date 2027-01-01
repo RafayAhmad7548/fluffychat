@@ -79,9 +79,7 @@ class _SaveConntactBottomSheetState extends State<SaveConntactBottomSheet> {
         final query = value.trim().toLowerCase();
         _contacts = _allContacts
             .where(
-              (contact) => contact.formattedName
-                  .toLowerCase()
-                  .contains(query),
+              (contact) => contact.formattedName.toLowerCase().contains(query),
             )
             .toList();
       }

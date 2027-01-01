@@ -46,11 +46,14 @@ class Matrix extends StatefulWidget {
 
   final SharedPreferences store;
 
+  final ContactsManager contactsManager;
+
   const Matrix({
     this.child,
     required this.clients,
     required this.store,
     this.queryParameters,
+    required this.contactsManager,
     super.key,
   });
 
@@ -96,7 +99,7 @@ class MatrixState extends State<Matrix> {
 
   final Map<String, int> linuxNotificationIds = {};
 
-  final contactsManager = ContactsManager();
+  ContactsManager get contactsManager => widget.contactsManager;
 
   Map<String?, List<Client?>> get accountBundles {
     final resBundles =
@@ -303,6 +306,7 @@ class MatrixState extends State<Matrix> {
         onNotification[name] ??= c.onNotification.stream.listen(
           (event) => showLocalNotification(
             event,
+            contactsManager: contactsManager,
             // ignore: use_build_context_synchronously
             context: context,
             activeRoomId: activeRoomId,
@@ -340,6 +344,7 @@ class MatrixState extends State<Matrix> {
     if (PlatformInfos.isMobile) {
       backgroundPush = BackgroundPush(
         this,
+        contactsManager,
         onFcmError: (errorMsg, {Uri? link}) async {
           final context =
               FluffyChatApp.router.routerDelegate.navigatorKey.currentContext ??
@@ -440,7 +445,6 @@ class MatrixState extends State<Matrix> {
 
     voiceMessageEventId.dispose();
 
-    contactsManager.dispose();
     super.dispose();
   }
 

@@ -35,7 +35,10 @@ class CallPage extends StatelessWidget {
     final mini = Matrix.of(context).callPosition.value != .fullScreen;
     final tileSize = FluffyThemes.isColumnMode(context) ? 256.0 : 128.0;
     return ViewModelBuilder(
-      create: () => CallViewModel(room: room),
+      create: () => CallViewModel(
+        room: room,
+        contactsManager: Matrix.of(context).contactsManager,
+      ),
       builder: (context, viewModel, _) {
         final liveKitRoom = viewModel.value.room;
         final localVideoTrack = viewModel.value.localVideoTrack;

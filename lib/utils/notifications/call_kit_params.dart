@@ -7,6 +7,8 @@ import 'dart:ui';
 
 import 'package:fluffychat/config/setting_keys.dart';
 import 'package:fluffychat/l10n/l10n.dart';
+import 'package:fluffychat/utils/contact_extensions.dart';
+import 'package:fluffychat/utils/contacts_manager.dart';
 import 'package:fluffychat/utils/matrix_live_kit_calls/matrix_live_kit_call.dart';
 import 'package:fluffychat/utils/notifications/notification_avatar_extension.dart';
 import 'package:flutter_callkit_incoming/entities/entities.dart';
@@ -14,7 +16,8 @@ import 'package:matrix/matrix.dart';
 import 'package:uuid/uuid.dart';
 
 Future<CallKitParams> buildFluffyChatCallKitParams(
-  Room room, {
+  Room room,
+  ContactsManager contactsManager, {
   L10n? l10n,
   MatrixRtcCallIntent intent = .video,
   Duration timeout = RtcNotificationContent.defaultLifetime,
@@ -35,7 +38,7 @@ Future<CallKitParams> buildFluffyChatCallKitParams(
       'intent': intent.name,
     },
     appName: AppSettings.applicationName.value,
-    nameCaller: room.getLocalizedDisplayname(),
+    nameCaller: room.getContactDisplayname(contactsManager),
     avatar: avatarUrl?.toString(),
     handle: switch (intent) {
       MatrixRtcCallIntent.voice => l10n.voiceCall,

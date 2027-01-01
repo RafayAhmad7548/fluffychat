@@ -6,6 +6,8 @@
 import 'package:fluffychat/config/setting_keys.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/utils/client_download_content_extension.dart';
+import 'package:fluffychat/utils/contact_extensions.dart';
+import 'package:fluffychat/utils/contacts_manager.dart';
 import 'package:fluffychat/utils/matrix_sdk_extensions/matrix_locals.dart';
 import 'package:fluffychat/utils/notifications/notification_background_handler.dart';
 import 'package:fluffychat/utils/notifications/push_helper.dart';
@@ -24,6 +26,7 @@ final html.AudioElement _audioPlayer = html.AudioElement()
 
 Future<void> showLocalNotification(
   Event event, {
+  required ContactsManager contactsManager,
   required BuildContext context,
   required String? activeRoomId,
   required void Function(Client client) setActiveClient,
@@ -58,8 +61,10 @@ Future<void> showLocalNotification(
     }
   }
 
-  // TODO: replae with getContactDisplayname
-  final title = event.room.getLocalizedDisplayname(MatrixLocals(l10n));
+  final title = event.room.getContactDisplayname(
+    contactsManager,
+    MatrixLocals(l10n),
+  );
   var body = event.calcLocalizedBody(
     MatrixLocals(l10n),
     plaintextBody: true,
@@ -70,8 +75,10 @@ Future<void> showLocalNotification(
   if (!event.room.isDirectChat) {
     final sender =
         await event.fetchSenderUser() ?? event.senderFromMemoryOrFallback;
-    // TODO: replae with getContactDisplayname
-    body = l10n.senderMessage(sender.calcDisplayname(), body);
+    body = l10n.senderMessage(
+      sender.getContactDisplayname(contactsManager),
+      body,
+    );
   }
   final avatarUrl = event.room.avatar;
 

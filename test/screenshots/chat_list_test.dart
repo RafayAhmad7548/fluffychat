@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:fluffychat/config/setting_keys.dart';
+import 'package:fluffychat/utils/contacts_manager.dart';
 import 'package:fluffychat/widgets/fluffy_chat_app.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:golden_screenshot/golden_screenshot.dart';
@@ -36,6 +37,7 @@ void main() {
                 device: device.device,
                 home: FluffyChatApp(
                   clients: [client],
+                  contactsManager: ContactsManager(),
                   store: prefs,
                   appLockSettings: (pincode: null, useBiometrics: false),
                   locale: locale,

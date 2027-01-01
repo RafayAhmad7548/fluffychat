@@ -11,6 +11,7 @@ import 'package:fluffychat/config/routes.dart';
 import 'package:fluffychat/config/setting_keys.dart';
 import 'package:fluffychat/config/themes.dart';
 import 'package:fluffychat/l10n/l10n.dart';
+import 'package:fluffychat/utils/contacts_manager.dart';
 import 'package:fluffychat/widgets/app_lock.dart';
 import 'package:fluffychat/widgets/layouts/call_overlay.dart';
 import 'package:fluffychat/widgets/theme_builder.dart';
@@ -29,6 +30,7 @@ class FluffyChatApp extends StatelessWidget {
   final ({String? pincode, bool useBiometrics}) appLockSettings;
   final SharedPreferences store;
   final Locale? locale;
+  final ContactsManager contactsManager;
 
   const FluffyChatApp({
     super.key,
@@ -37,6 +39,7 @@ class FluffyChatApp extends StatelessWidget {
     required this.store,
     required this.appLockSettings,
     this.locale,
+    required this.contactsManager,
   });
 
   /// getInitialLink may rereturn the value multiple times if this view is
@@ -118,6 +121,7 @@ class FluffyChatApp extends StatelessWidget {
           child: Matrix(
             clients: clients,
             store: store,
+            contactsManager: contactsManager,
             child: CallOverlay(
               child: testWidget ?? child ?? const SizedBox.shrink(),
             ),

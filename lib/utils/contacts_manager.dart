@@ -35,9 +35,11 @@ class ContactsManager extends ChangeNotifier {
 
   bool get cardDAVLoggedIn => _cardDavClient != null;
 
+  late final cacheReady = _loadContactLookupMapFromFile();
+
   Future<void> init() async {
     try {
-      await _loadContactLookupMapFromFile();
+      await cacheReady;
       _sharedPrefs = await SharedPreferences.getInstance();
 
       final serverUrl = await _secureStorage.read(key: _serverUrlKey);

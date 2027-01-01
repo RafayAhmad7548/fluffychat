@@ -9,6 +9,7 @@ import 'dart:math';
 
 import 'package:collection/collection.dart';
 import 'package:fluffychat/l10n/l10n.dart';
+import 'package:fluffychat/utils/contacts_manager.dart';
 import 'package:fluffychat/utils/error_reporter.dart';
 import 'package:fluffychat/utils/matrix_live_kit_calls/call_keys_event_content.dart';
 import 'package:fluffychat/utils/matrix_live_kit_calls/matrix_live_kit_call.dart';
@@ -38,6 +39,7 @@ class CallViewModelState {
 
 class CallViewModel extends ValueNotifier<CallViewModelState> {
   final Room room;
+  final ContactsManager contactsManager;
   Timeline? timeline;
   final AudioPlayer _audioPlayer = AudioPlayer();
   DateTime? startTime;
@@ -52,7 +54,8 @@ class CallViewModel extends ValueNotifier<CallViewModelState> {
 
   lk.BaseKeyProvider? _keyProvider;
 
-  CallViewModel({required this.room}) : super(CallViewModelState()) {
+  CallViewModel({required this.room, required this.contactsManager})
+    : super(CallViewModelState()) {
     _init();
   }
 
@@ -411,6 +414,7 @@ class CallViewModel extends ValueNotifier<CallViewModelState> {
         if (callKitId == null) {
           final params = await buildFluffyChatCallKitParams(
             room,
+            contactsManager,
             intent: intent,
           );
           await FlutterCallkitIncoming.startCall(params);

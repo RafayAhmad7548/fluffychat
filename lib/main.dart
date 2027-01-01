@@ -10,6 +10,7 @@ import 'dart:ui';
 import 'package:collection/collection.dart';
 import 'package:fluffychat/config/app_config.dart';
 import 'package:fluffychat/utils/client_manager.dart';
+import 'package:fluffychat/utils/contacts_manager.dart';
 import 'package:fluffychat/utils/error_reporter.dart';
 import 'package:fluffychat/utils/notifications/background_push.dart';
 import 'package:fluffychat/utils/notifications/notification_background_handler.dart';
@@ -65,6 +66,7 @@ void main(List<String> args) => runZonedGuarded(() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   final store = await AppSettings.init();
+  final contactsManager = ContactsManager();
   Logs().i('Welcome to ${AppSettings.applicationName.value} <3');
 
   kEnableMatrixSdkBenchmarks = AppSettings.benchmarksInLogs.value;
@@ -93,11 +95,17 @@ void main(List<String> args) => runZonedGuarded(() async {
       client.syncPresence = PresenceType.offline;
     }
 
+    // Wait for ContactsMangaer cache to be ready and then hand it over to
+    // BackgroundPush for notificaions
+    await contactsManager.cacheReady;
+
     // In the background fetch mode we do not want to waste ressources with
     // starting the Flutter engine but process incoming push notifications.
-    BackgroundPush.clientOnly(clients);
+    BackgroundPush.clientOnly(clients, contactsManager);
     // To start the flutter engine afterwards we add an custom observer.
-    WidgetsBinding.instance.addObserver(AppStarter(clients, store));
+    WidgetsBinding.instance.addObserver(
+      AppStarter(clients, store, contactsManager),
+    );
     Logs().i(
       '${AppSettings.applicationName.value} started in background-fetch mode. No GUI will be created unless the app is no longer detached.',
     );
@@ -114,11 +122,15 @@ void main(List<String> args) => runZonedGuarded(() async {
   Logs().i(
     '${AppSettings.applicationName.value} started in foreground mode. Rendering GUI...',
   );
-  await startGui(clients, store);
+  await startGui(clients, store, contactsManager);
 }, ErrorReporter.onFlutterError);
 
 /// Fetch the pincode for the applock and start the flutter engine.
-Future<void> startGui(List<Client> clients, SharedPreferences store) async {
+Future<void> startGui(
+  List<Client> clients,
+  SharedPreferences store,
+  ContactsManager contactsManager,
+) async {
   // Fetch the pin for the applock if existing for mobile applications.
   String? pin;
   var useBiometrics = false;
@@ -155,6 +167,7 @@ Future<void> startGui(List<Client> clients, SharedPreferences store) async {
       clients: clients,
       appLockSettings: (pincode: pin, useBiometrics: useBiometrics),
       store: store,
+      contactsManager: contactsManager,
     ),
   );
 }
@@ -164,9 +177,10 @@ Future<void> startGui(List<Client> clients, SharedPreferences store) async {
 class AppStarter with WidgetsBindingObserver {
   final List<Client> clients;
   final SharedPreferences store;
+  final ContactsManager contactsManager;
   bool guiStarted = false;
 
-  AppStarter(this.clients, this.store);
+  AppStarter(this.clients, this.store, this.contactsManager);
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
@@ -181,7 +195,7 @@ class AppStarter with WidgetsBindingObserver {
       client.backgroundSync = true;
       client.syncPresence = PresenceType.online;
     }
-    startGui(clients, store);
+    startGui(clients, store, contactsManager);
     // We must make sure that the GUI is only started once.
     guiStarted = true;
   }

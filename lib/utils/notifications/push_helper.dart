@@ -13,6 +13,8 @@ import 'package:fluffychat/config/app_config.dart';
 import 'package:fluffychat/config/setting_keys.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/utils/client_manager.dart';
+import 'package:fluffychat/utils/contact_extensions.dart';
+import 'package:fluffychat/utils/contacts_manager.dart';
 import 'package:fluffychat/utils/matrix_live_kit_calls/matrix_live_kit_call.dart';
 import 'package:fluffychat/utils/matrix_sdk_extensions/matrix_locals.dart';
 import 'package:fluffychat/utils/notifications/call_kit_params.dart';
@@ -36,7 +38,8 @@ final Map<String, DateTime> lastReceivedPushNotification = {};
 final _pushLock = Lock();
 
 Future<void> pushHelper(
-  PushNotification notification, {
+  PushNotification notification,
+  ContactsManager contactsManager, {
   List<Client>? clients,
   L10n? l10n,
   String? activeRoomId,
@@ -48,6 +51,7 @@ Future<void> pushHelper(
     await _pushLock.synchronized(
       () => _tryPushHelper(
         notification,
+        contactsManager,
         clients: clients,
         l10n: l10n,
         activeRoomId: activeRoomId,
@@ -117,7 +121,8 @@ Future<void> pushHelper(
 }
 
 Future<void> _tryPushHelper(
-  PushNotification notification, {
+  PushNotification notification,
+  ContactsManager contactsManager, {
   List<Client>? clients,
   L10n? l10n,
   String? activeRoomId,
@@ -188,7 +193,7 @@ Future<void> _tryPushHelper(
   if (event.type == RtcNotificationContent.eventType &&
       event.tryParseRtcNotificationContent()?.notificationType == .ring &&
       PlatformInfos.isMobile) {
-    _showIncomingCall(event, l10n);
+    _showIncomingCall(event, contactsManager, l10n);
     return;
   }
 
@@ -230,8 +235,9 @@ Future<void> _tryPushHelper(
 
   final id = '${client.clientName}_${notification.roomId}'.hashCode;
 
-  // TODO: replae with getContactDisplayname
-  final senderName = event.senderFromMemoryOrFallback.calcDisplayname();
+  final senderName = event.senderFromMemoryOrFallback.getContactDisplayname(
+    contactsManager,
+  );
   // Show notification
 
   final newMessage = Message(
@@ -253,8 +259,10 @@ Future<void> _tryPushHelper(
       : null;
   messagingStyleInformation?.messages?.add(newMessage);
 
-  // TODO: replae with getContactDisplayname
-  final roomName = event.room.getLocalizedDisplayname(MatrixLocals(l10n));
+  final roomName = event.room.getContactDisplayname(
+    contactsManager,
+    MatrixLocals(l10n),
+  );
 
   final notificationGroupId = event.room.isDirectChat
       ? 'directChats'
@@ -359,8 +367,10 @@ Future<void> _tryPushHelper(
     iOS: iOSPlatformChannelSpecifics,
   );
 
-  // TODO: replae with getContactDisplayname
-  final title = event.room.getLocalizedDisplayname(MatrixLocals(l10n));
+  final title = event.room.getContactDisplayname(
+    contactsManager,
+    MatrixLocals(l10n),
+  );
 
   if (PlatformInfos.isAndroid && messagingStyleInformation == null) {
     await _setShortcut(event, l10n, title, roomAvatarFile);
@@ -500,7 +510,11 @@ extension on PushNotification {
   }
 }
 
-Future<void> _showIncomingCall(Event event, L10n l10n) async {
+Future<void> _showIncomingCall(
+  Event event,
+  ContactsManager contactsManager,
+  L10n l10n,
+) async {
   final callId = '${event.room.id}|${event.room.client.clientName}';
   final activeCalls = await FlutterCallkitIncoming.activeCalls();
   if (activeCalls.any((call) => call.id == callId)) {
@@ -521,6 +535,7 @@ Future<void> _showIncomingCall(Event event, L10n l10n) async {
       RtcNotificationContent.defaultLifetime;
   final params = await buildFluffyChatCallKitParams(
     event.room,
+    contactsManager,
     l10n: l10n,
     intent: intent,
     timeout: timeout,

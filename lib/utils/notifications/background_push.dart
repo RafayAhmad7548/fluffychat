@@ -15,6 +15,7 @@ import 'package:fluffychat/config/app_config.dart';
 import 'package:fluffychat/config/setting_keys.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/main.dart';
+import 'package:fluffychat/utils/contacts_manager.dart';
 import 'package:fluffychat/utils/notifications/fcm.dart';
 import 'package:fluffychat/utils/notifications/notification_background_handler.dart';
 import 'package:fluffychat/utils/notifications/push_helper.dart';
@@ -34,6 +35,8 @@ class BackgroundPush {
       FlutterLocalNotificationsPlugin();
 
   List<Client> _clients;
+
+  final ContactsManager _contactsManager;
 
   List<Client> get clients => matrix?.widget.clients ?? _clients;
 
@@ -114,6 +117,7 @@ class BackgroundPush {
           PushNotification.fromJson(
             message.tryGetMap<String, Object>('data') ?? message,
           ),
+          _contactsManager,
           clients: clients,
           l10n: l10n,
           activeRoomId: matrix?.activeRoomId,
@@ -133,19 +137,26 @@ class BackgroundPush {
     }
   }
 
-  BackgroundPush._(this._clients) {
+  BackgroundPush._(this._clients, this._contactsManager) {
     _init();
   }
 
-  factory BackgroundPush.clientOnly(List<Client> clients) {
-    return _instance ??= BackgroundPush._(clients);
+  factory BackgroundPush.clientOnly(
+    List<Client> clients,
+    ContactsManager contactsManager,
+  ) {
+    return _instance ??= BackgroundPush._(clients, contactsManager);
   }
 
   factory BackgroundPush(
-    MatrixState matrix, {
+    MatrixState matrix,
+    ContactsManager contactsManager, {
     void Function(String errorMsg, {Uri? link})? onFcmError,
   }) {
-    final instance = BackgroundPush.clientOnly(matrix.widget.clients);
+    final instance = BackgroundPush.clientOnly(
+      matrix.widget.clients,
+      contactsManager,
+    );
     instance.matrix = matrix;
     // ignore: prefer_initializing_formals
     instance.onFcmError = onFcmError;
@@ -430,6 +441,7 @@ class BackgroundPush {
     data['devices'] ??= [];
     await pushHelper(
       PushNotification.fromJson(data),
+      _contactsManager,
       clients: clients,
       l10n: l10n,
       activeRoomId: matrix?.activeRoomId,
